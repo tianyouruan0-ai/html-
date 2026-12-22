@@ -1137,6 +1137,8 @@
         }
 
         .modal-mask.open .modal { transform: none; }
+        .search-engine-actions { display: flex; gap: 10px; margin: 4px 0 16px; }
+        .search-engine-actions button { flex: 1; }
 
         .modal h3 { font-size: 18px; font-weight: 700; }
 
@@ -1787,15 +1789,88 @@
         .okr-link-btn:hover { opacity: 0.7; }
         .okr-empty-kr { font-size: 12px; color: var(--text-secondary); text-align: center; padding: 14px; }
         .okr-card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+        /* ============ 统一线性图标系统（Phosphor / HeroIcons 风格） ============ */
+        .ic {
+            width: 18px; height: 18px; display: inline-block; vertical-align: -3px;
+            fill: none; stroke: currentColor; stroke-width: 1.8;
+            stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+        }
+        .ic-xs { width: 13px; height: 13px; stroke-width: 2; vertical-align: -2px; }
+        .ic-sm { width: 15px; height: 15px; stroke-width: 1.9; vertical-align: -2px; }
+        .ic-md { width: 20px; height: 20px; stroke-width: 1.75; vertical-align: -4px; }
+        .ic-lg { width: 22px; height: 22px; stroke-width: 1.75; vertical-align: -5px; }
+        .ic-xl { width: 40px; height: 40px; stroke-width: 1.5; vertical-align: -8px; }
+        .ic-avatar { width: 17px; height: 17px; stroke-width: 1.9; }
+        .nav-item .icon, .search-box > span, .menu-item > span,
+        .gear-btn, .avatar, .msg-icon, .mod-card-icon, .okr-card-icon,
+        .app-icon, .empty-icon, .greeting-icon, .cal-chevron {
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .top-header h1 .ic, .widget-header .ic { margin-right: 2px; }
+        .banner-greeting .greeting-icon .ic { width: 24px; height: 24px; stroke-width: 1.75; }
+        .mod-empty .empty-icon .ic, .msg-empty .empty-icon .ic { width: 40px; height: 40px; stroke-width: 1.5; }
+
     </style>
 </head>
 <body>
+    <!-- ============ 统一线性图标系统（参照 tubiao.cn UI 图标集 / Phosphor、HeroIcons 风格） ============ -->
+    <svg id="wbIconSprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 8.8 8.8 0 0 1-3.8-.9L3 20.5l1.6-4.5A8.5 8.5 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 8.5 8.5z"/></symbol>
+        <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 20.5h7M12 17v3.5"/></symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+        <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3z"/></symbol>
+        <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+        <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/></symbol>
+        <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M15.8 15.8L21 21"/></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+        <symbol id="i-user-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="10.5" r="2.2"/><path d="M5 16.2a3.6 3.6 0 0 1 7 0M14 10h4.5M14 13.5h4.5"/></symbol>
+        <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.8 6.3a8 8 0 1 0 10.4 0"/></symbol>
+        <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.65 5.37 5.93.86-4.29 4.18 1.01 5.9L12 16.78l-5.3 2.73 1.01-5.9L3.42 9.43l5.93-.86z"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z"/></symbol>
+        <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="17" rx="2"/><path d="M9 4.5V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1.5M9 10h6M9 14h6M9 18h3.5"/></symbol>
+        <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3.5h9l5 5v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/><path d="M14 3.5v5h5M8 13h8M8 17h5"/></symbol>
+        <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+        <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.3l3.5 2.1"/></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 14 18 8z"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+        <symbol id="i-chart-bar" viewBox="0 0 24 24"><rect x="4" y="11" width="3.5" height="9" rx="1"/><rect x="10.25" y="5" width="3.5" height="15" rx="1"/><rect x="16.5" y="8.5" width="3.5" height="11.5" rx="1"/></symbol>
+        <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13.5l2.5-8A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5l2.5 8V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13.5h5l1.5 2.5h5l1.5-2.5h5"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+        <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M2 9h20M12 9v12M12 9c-1.5-4-6-5-6-2s4 2 6 2zM12 9c1.5-4 6-5 6-2s-4 2-6 2z"/></symbol>
+        <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.5-2 5-2 5s3.5-.5 5-2c.8-.8.8-2 0-3s-2.2-.8-3 0z"/><path d="M12 15l-3-3c1-4 4-7.5 9-9 0 4.5-2 8.5-6 12z"/><circle cx="14" cy="9" r="1.4"/></symbol>
+        <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></symbol>
+        <symbol id="i-plane" viewBox="0 0 24 24"><path d="M21 3L3 10l7 3 3 7z"/><path d="M10 13l11-10"/></symbol>
+        <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
+        <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/></symbol>
+        <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></symbol>
+        <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></symbol>
+        <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.6-3.2 1.6 1.6 0 0 1 1.3-2.6H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="7.5" r="1" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
+        <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a2 2 0 0 1 2 2v1"/><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M16 13.5h5"/><circle cx="16" cy="13.5" r=".9" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.8 2.1c-.9.6-1.3 1.1-1.3 2.2"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 15h9"/></symbol>
+        <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="2"/><path d="M11 9l-2 4 3 2 1 5M11 9l3 1 2 4M9 13l-3 4"/></symbol>
+        <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3.5h12V9"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 15h12v5.5H6z"/><circle cx="17" cy="12" r=".9" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-alarm" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M5 3L2.5 5.5M19 3l2.5 2.5"/></symbol>
+        <symbol id="i-list-check" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3.5 5.5l1.2 1.2L7 4.5M3.5 11.5l1.2 1.2L7 10.5M3.5 17.5l1.2 1.2L7 16.5"/></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v5.5c0 5-3.4 8.8-8 10.5-4.6-1.7-8-5.5-8-10.5V5.5z"/><path d="M9 12l2 2 4-4"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 13.5A6 6 0 0 1 21 19"/></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2.5h8l4.5 4.5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1z"/><path d="M14 2.5V7h4.5"/></symbol>
+    </svg>
+    <script>function ic(name, cls){ return '<svg class="ic ' + (cls || '') + '" aria-hidden="true"><use href="#i-' + name + '"></use></svg>'; }</script>
 
     <!-- ================= 左侧导航栏 ================= -->
     <aside class="sidebar">
         <div class="sidebar-header">
             <div class="avatar-wrap">
-                <button class="avatar" id="avatarBtn" title="个人信息">👤</button>
+                <button class="avatar" id="avatarBtn" title="个人信息"><svg class="ic ic-avatar" aria-hidden="true"><use href="#i-user"></use></svg></button>
                 <div class="user-menu" id="userMenu">
                     <div class="user-menu-head">
                         <div class="user-menu-avatar" id="menuAvatar">R</div>
@@ -1804,28 +1879,28 @@
                             <div class="user-menu-role" id="menuRole">--</div>
                         </div>
                     </div>
-                    <button class="menu-item" id="profileMenuItem"><span>🧑‍💼</span>个人资料</button>
-                    <button class="menu-item" id="settingsMenuItem"><span>⚙️</span>设置</button>
-                    <button class="menu-item danger" id="logoutMenuItem"><span>⏻</span>退出登录</button>
+                    <button class="menu-item" id="profileMenuItem"><span><svg class="ic " aria-hidden="true"><use href="#i-user-card"></use></svg></span>个人资料</button>
+                    <button class="menu-item" id="settingsMenuItem"><span><svg class="ic " aria-hidden="true"><use href="#i-gear"></use></svg></span>设置</button>
+                    <button class="menu-item danger" id="logoutMenuItem"><span><svg class="ic " aria-hidden="true"><use href="#i-power"></use></svg></span>退出登录</button>
                 </div>
             </div>
-            <button class="gear-btn" id="settingsBtn" title="设置">⚙️</button>
+            <button class="gear-btn" id="settingsBtn" title="设置"><svg class="ic " aria-hidden="true"><use href="#i-gear"></use></svg></button>
         </div>
 
         <div class="search-box">
-            <span>🔍</span>
+            <span><svg class="ic " aria-hidden="true"><use href="#i-search"></use></svg></span>
             <input type="text" id="searchInput" placeholder="搜索 (⌘+K)">
         </div>
 
         <ul class="nav-menu">
-            <li class="nav-item" id="navMessages"><span class="icon">💬</span>消息<span class="nav-badge hidden" id="msgBadge">0</span></li>
-            <li class="nav-item active"><span class="icon">💻</span>工作台</li>
-            <li class="nav-item"><span class="icon">📅</span>日历</li>
-            <li class="nav-item"><span class="icon">📹</span>视频会议</li>
-            <li class="nav-item"><span class="icon">📁</span>云文档</li>
-            <li class="nav-item"><span class="icon">✅</span>任务</li>
-            <li class="nav-item"><span class="icon">🎯</span>OKR</li>
-            <li class="nav-item"><span class="icon">⋯</span>更多</li>
+            <li class="nav-item" id="navMessages"><span class="icon"><svg class="ic " aria-hidden="true"><use href="#i-chat"></use></svg></span>消息<span class="nav-badge hidden" id="msgBadge">0</span></li>
+            <li class="nav-item active"><span class="icon"><svg class="ic " aria-hidden="true"><use href="#i-desktop"></use></svg></span>工作台</li>
+            <li class="nav-item"><span class="icon"><svg class="ic " aria-hidden="true"><use href="#i-calendar"></use></svg></span>日历</li>
+            <li class="nav-item"><span class="icon"><svg class="ic " aria-hidden="true"><use href="#i-video"></use></svg></span>视频会议</li>
+            <li class="nav-item"><span class="icon"><svg class="ic " aria-hidden="true"><use href="#i-folder"></use></svg></span>云文档</li>
+            <li class="nav-item"><span class="icon"><svg class="ic " aria-hidden="true"><use href="#i-check-circle"></use></svg></span>任务</li>
+            <li class="nav-item"><span class="icon"><svg class="ic " aria-hidden="true"><use href="#i-target"></use></svg></span>OKR</li>
+            <li class="nav-item"><span class="icon"><svg class="ic " aria-hidden="true"><use href="#i-dots"></use></svg></span>更多</li>
         </ul>
 
         <div class="sidebar-footer">
@@ -1842,7 +1917,7 @@
         <header class="top-header">
             <h1>工作台</h1>
             <div class="header-actions">
-                <span>⭐ 获取应用</span>
+                <span><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"></use></svg> 获取应用</span>
                 <span>+ 创建应用</span>
             </div>
         </header>
@@ -1851,7 +1926,7 @@
         <div class="banner">
             <div class="banner-left">
                 <div class="banner-greeting">
-                    <span class="greeting-icon" id="greetingIcon">☀️</span>
+                    <span class="greeting-icon" id="greetingIcon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-sun"></use></svg></span>
                     <span id="greetingText">上班辛苦了</span>
                 </div>
                 <div class="banner-date-cn" id="dateCN">加载中...</div>
@@ -1876,7 +1951,7 @@
             <!-- 任务管理器 -->
             <div class="widget-card">
                 <div class="widget-header">
-                    <span>📋 任务管理器</span>
+                    <span><svg class="ic ic-md" aria-hidden="true"><use href="#i-clipboard"></use></svg> 任务管理器</span>
                     <span style="font-size: 13px; color: var(--text-secondary); font-weight: 500;" id="taskCount">0 项任务</span>
                 </div>
                 <div class="task-input-group">
@@ -1891,7 +1966,7 @@
             <!-- 备忘录 -->
             <div class="widget-card">
                 <div class="widget-header">
-                    <span>📝 备忘录</span>
+                    <span><svg class="ic ic-md" aria-hidden="true"><use href="#i-note"></use></svg> 备忘录</span>
                 </div>
                 <div class="memo-input-group">
                     <input type="text" id="memoInput" placeholder="记录一条备忘录...">
@@ -1905,6 +1980,7 @@
 
         <!-- 常用应用区域 -->
         <div class="common-apps">
+            <div class="section-title">最近使用</div>
             <div class="app-grid" id="commonAppsGrid"></div>
         </div>
 
@@ -1948,14 +2024,14 @@
                     <div class="cal-header-main" id="calHeaderMain">--</div>
                     <div class="cal-header-lunar" id="calHeaderLunar">--</div>
                 </div>
-                <button class="cal-chevron" id="calChevron" title="展开年视图">⌄</button>
+                <button class="cal-chevron" id="calChevron" title="展开年视图"><svg class="ic " aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
             </div>
             <!-- 月份标题 + 翻月箭头 -->
             <div class="cal-subhead">
                 <div class="cal-title" id="calTitle">--</div>
                 <div class="cal-nav">
-                    <button class="cal-btn" id="calPrev" title="上个月">▲</button>
-                    <button class="cal-btn" id="calNext" title="下个月">▼</button>
+                    <button class="cal-btn" id="calPrev" title="上个月"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-chevron-up"></use></svg></button>
+                    <button class="cal-btn" id="calNext" title="下个月"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
                 </div>
             </div>
             <!-- 日期网格 -->
@@ -1993,7 +2069,7 @@
       <!-- ===== 视频会议视图 ===== -->
       <div id="meetingView" class="mod-view">
         <header class="top-header">
-            <h1>📹 视频会议</h1>
+            <h1><svg class="ic ic-lg" aria-hidden="true"><use href="#i-video"></use></svg> 视频会议</h1>
             <div class="header-actions"><span id="meetingSummary">0 场会议</span></div>
         </header>
         <p class="mod-intro">快速创建与管理会议，会议信息保存在本机浏览器（演示用途，不含真实音视频能力）。</p>
@@ -2008,7 +2084,7 @@
       <!-- ===== 云文档视图 ===== -->
       <div id="docsView" class="mod-view">
         <header class="top-header">
-            <h1>📁 云文档</h1>
+            <h1><svg class="ic ic-lg" aria-hidden="true"><use href="#i-folder"></use></svg> 云文档</h1>
             <div class="header-actions"><span id="docsSummary">0 篇文档</span></div>
         </header>
         <p class="mod-intro">在线新建与编辑文档，内容自动保存到本机浏览器。</p>
@@ -2023,7 +2099,7 @@
       <!-- ===== 任务中心视图 ===== -->
       <div id="tasksView" class="mod-view">
         <header class="top-header">
-            <h1>✅ 任务</h1>
+            <h1><svg class="ic ic-lg" aria-hidden="true"><use href="#i-check-circle"></use></svg> 任务</h1>
             <div class="header-actions"><span id="tasksViewSummary">0 项任务</span></div>
         </header>
         <p class="mod-intro">与工作台任务管理器共用同一份数据，状态变更会自动同步到消息中心。</p>
@@ -2038,7 +2114,7 @@
       <!-- ===== OKR 视图 ===== -->
       <div id="okrView" class="mod-view">
         <header class="top-header">
-            <h1>🎯 OKR 目标管理</h1>
+            <h1><svg class="ic ic-lg" aria-hidden="true"><use href="#i-target"></use></svg> OKR 目标管理</h1>
             <div class="header-actions"><span id="okrSummary">0 个目标</span></div>
         </header>
         <p class="mod-intro">目标（Objective）下可添加多个关键结果（KR），进度自动按数值计算，数据保存在本机浏览器。</p>
@@ -2053,12 +2129,28 @@
       <!-- ===== 更多视图 ===== -->
       <div id="moreView" class="mod-view">
         <header class="top-header">
-            <h1>⋯ 更多</h1>
+            <h1><svg class="ic ic-lg" aria-hidden="true"><use href="#i-dots"></use></svg> 更多</h1>
         </header>
         <p class="mod-intro">访问项目中的全部应用与页面。</p>
         <div class="mod-grid" id="moreGrid"></div>
       </div>
     </main>
+
+    <!-- ================= 敏捷搜索弹窗 ================= -->
+    <div class="modal-mask" id="searchModal">
+        <div class="modal">
+            <h3>敏捷搜索</h3>
+            <div class="modal-sub">选择搜索引擎，输入关键词快速检索；留空则打开搜索首页</div>
+            <input type="text" class="doc-title-input" id="quickSearchInput" placeholder="输入关键词，回车使用必应搜索...">
+            <div class="search-engine-actions">
+                <button class="btn-primary" id="searchBingBtn">必应搜索</button>
+                <button class="btn-plain" id="searchGoogleBtn">Google 搜索</button>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-plain" id="searchCancel">取消</button>
+            </div>
+        </div>
+    </div>
 
     <!-- ================= 文档编辑弹窗 ================= -->
     <div class="modal-mask" id="docModal">
@@ -2211,9 +2303,9 @@
             const hour = now.getHours();
             const isWeekday = day >= 1 && day <= 5;
             if (isWeekday && hour >= 9 && hour < 18) {
-                return { text: '上班辛苦了', icon: '☀️' };
+                return { text: '上班辛苦了', icon: 'sun' };
             }
-            return { text: '下班辛苦了', icon: '🌙' };
+            return { text: '下班辛苦了', icon: 'moon' };
         }
 
         const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
@@ -2255,7 +2347,7 @@
             const gIcon = document.getElementById('greetingIcon');
             if (gText.textContent !== greeting.text) {
                 gText.textContent = greeting.text;
-                gIcon.textContent = greeting.icon;
+                gIcon.innerHTML = ic(greeting.icon, 'ic-lg');
             }
         }
 
@@ -2588,10 +2680,10 @@
                                 style="color:${meta.color}; background:${meta.bg};">${meta.label}</button>
                         <div class="task-main">
                             <span class="task-text ${task.status === 'done' ? 'completed' : ''}">${task.text}</span>
-                            ${task.createdAt ? `<span class="task-time">🕐 添加于 ${fmtTaskTime(task.createdAt)}</span>` : ''}
+                            ${task.createdAt ? `<span class="task-time">${ic('clock','ic-xs')} 添加于 ${fmtTaskTime(task.createdAt)}</span>` : ''}
                         </div>
                     </div>
-                    <button class="delete-btn" data-id="${task.id}">✕</button>
+                    <button class="delete-btn" data-id="${task.id}">${ic('close','ic-sm')}</button>
                 `;
                 list.appendChild(item);
             });
@@ -2691,7 +2783,7 @@
                 const label = STATUS_META[task.status] ? STATUS_META[task.status].label : task.status;
                 pushMessage('task', '任务状态已更新', `「${t}」已切换为「${label}」。`, task.id);
             } else if (kind === 'done') {
-                pushMessage('task', '任务已完成 🎉', `「${t}」已完成，干得漂亮！`, task.id);
+                pushMessage('task', '任务已完成', `「${t}」已完成，干得漂亮！`, task.id);
             } else if (kind === 'delete') {
                 pushMessage('task', '任务已删除', `「${t}」已从任务列表移除。`, null);
             } else if (kind === 'clear') {
@@ -2741,7 +2833,7 @@
                 const emptyText = msgFilter === 'unread' ? '没有未读消息' :
                                   msgFilter === 'task' ? '暂无任务消息' :
                                   msgFilter === 'system' ? '暂无系统消息' : '暂无消息';
-                listEl.innerHTML = `<div class="msg-empty"><span class="empty-icon">📭</span><div class="empty-title">${emptyText}</div><div>任务的新增、完成与删除会自动出现在这里</div></div>`;
+                listEl.innerHTML = `<div class="msg-empty"><span class="empty-icon">${ic('inbox','ic-xl')}</span><div class="empty-title">${emptyText}</div><div>任务的新增、完成与删除会自动出现在这里</div></div>`;
                 renderMsgBadge();
                 return;
             }
@@ -2752,11 +2844,11 @@
                 item.className = 'msg-item' + (m.read ? '' : ' unread');
                 item.setAttribute('data-id', m.id);
                 const isTask = m.type === 'task';
-                const icon = isTask ? (m.title.indexOf('完成') >= 0 ? '✅' : '📋') : '🔔';
+                const icon = isTask ? (m.title.indexOf('完成') >= 0 ? 'check-circle' : 'clipboard') : 'bell';
                 const iconBg = isTask ? '#e8f1fd' : '#f0f0f2';
                 const tagLabel = isTask ? '任务' : '系统';
                 item.innerHTML = `
-                    <div class="msg-icon" style="background:${iconBg}">${icon}</div>
+                    <div class="msg-icon" style="background:${iconBg}">${ic(icon, 'ic-lg')}</div>
                     <div class="msg-body">
                         <div class="msg-head">
                             <span class="msg-title">${escapeHtml(m.title)}</span>
@@ -2880,7 +2972,7 @@
             if (summary) summary.textContent = `${list.length} 场会议`;
             if (stat) stat.textContent = `进行中 ${active} / 共 ${list.length}`;
             if (shown.length === 0) {
-                grid.innerHTML = `<div class="mod-empty" style="grid-column:1/-1;"><span class="empty-icon">📹</span><div class="empty-title">${meetingKeyword ? '没有匹配的会议' : '暂无会议'}</div><div>点击「创建会议」快速发起一场</div></div>`;
+                grid.innerHTML = `<div class="mod-empty" style="grid-column:1/-1;"><span class="empty-icon">${ic('video','ic-xl')}</span><div class="empty-title">${meetingKeyword ? '没有匹配的会议' : '暂无会议'}</div><div>点击「创建会议」快速发起一场</div></div>`;
                 return;
             }
             grid.innerHTML = '';
@@ -2892,10 +2984,10 @@
                 card.className = 'mod-card';
                 card.innerHTML = `
                     <div class="mod-card-head">
-                        <div class="mod-card-icon" style="background:#e8f1fd;color:#0071e3;">📹</div>
+                        <div class="mod-card-icon" style="background:#e8f1fd;color:#0071e3;">${ic('video','ic-lg')}</div>
                         <div><div class="mod-card-title">${escapeHtml(m.title)}</div><div class="mod-card-sub">会议号 ${escapeHtml(m.code)}</div></div>
                     </div>
-                    <div class="mod-card-meta">🕐 ${fmtFullTime(m.time)}<br>👥 ${escapeHtml(m.host || '我')} 发起</div>
+                    <div class="mod-card-meta">${ic('clock','ic-xs')} ${fmtFullTime(m.time)}<br>${ic('users','ic-xs')} ${escapeHtml(m.host || '我')} 发起</div>
                     <div class="mod-card-foot">
                         ${chip}
                         <button class="mod-open-btn" data-act="toggle" data-id="${m.id}">${m.status === 'ongoing' ? '结束' : '重启'}</button>
@@ -2964,7 +3056,7 @@
             if (summary) summary.textContent = `${list.length} 篇文档`;
             if (stat) stat.textContent = `共 ${list.length} 篇`;
             if (shown.length === 0) {
-                grid.innerHTML = `<div class="mod-empty" style="grid-column:1/-1;"><span class="empty-icon">📁</span><div class="empty-title">${docKeyword ? '没有匹配的文档' : '暂无文档'}</div><div>点击「新建文档」开始写作</div></div>`;
+                grid.innerHTML = `<div class="mod-empty" style="grid-column:1/-1;"><span class="empty-icon">${ic('folder','ic-xl')}</span><div class="empty-title">${docKeyword ? '没有匹配的文档' : '暂无文档'}</div><div>点击「新建文档」开始写作</div></div>`;
                 return;
             }
             grid.innerHTML = '';
@@ -2974,7 +3066,7 @@
                 card.className = 'mod-card';
                 card.innerHTML = `
                     <div class="mod-card-head">
-                        <div class="mod-card-icon" style="background:#f0f5ff;color:#2f54eb;">📄</div>
+                        <div class="mod-card-icon" style="background:#f0f5ff;color:#2f54eb;">${ic('file','ic-lg')}</div>
                         <div><div class="mod-card-title">${escapeHtml(d.title)}</div><div class="mod-card-sub">更新于 ${fmtFullTime(d.updatedAt)}</div></div>
                     </div>
                     <div class="mod-card-meta">${escapeHtml(preview)}</div>
@@ -3047,7 +3139,7 @@
             const done = tasks.filter(t => t.status === 'done').length;
             if (stat) stat.textContent = `已完成 ${done} / 共 ${tasks.length}`;
             if (tasks.length === 0) {
-                grid.innerHTML = `<div class="mod-empty" style="grid-column:1/-1;"><span class="empty-icon">✅</span><div class="empty-title">暂无任务</div><div>在上方输入任务并按回车添加</div></div>`;
+                grid.innerHTML = `<div class="mod-empty" style="grid-column:1/-1;"><span class="empty-icon">${ic('check-circle','ic-xl')}</span><div class="empty-title">暂无任务</div><div>在上方输入任务并按回车添加</div></div>`;
                 return;
             }
             grid.innerHTML = '';
@@ -3057,7 +3149,7 @@
                 card.className = 'mod-card';
                 card.innerHTML = `
                     <div class="mod-card-head">
-                        <div class="mod-card-icon" style="background:${meta.bg};color:${meta.color};">✅</div>
+                        <div class="mod-card-icon" style="background:${meta.bg};color:${meta.color};">${ic('check-circle','ic-lg')}</div>
                         <div><div class="mod-card-title ${task.status === 'done' ? 'completed' : ''}">${escapeHtml(task.text)}</div><div class="mod-card-sub">${task.createdAt ? fmtFullTime(task.createdAt) : ''}</div></div>
                     </div>
                     <div class="mod-card-foot">
@@ -3117,14 +3209,24 @@
                 const hasPage = app.url && app.url !== '#';
                 const card = document.createElement(hasPage ? 'a' : 'div');
                 card.className = 'mod-card';
-                if (hasPage) { card.href = app.url; card.target = '_blank'; card.rel = 'noopener'; card.style.textDecoration = 'none'; card.style.color = 'inherit'; }
-                else card.addEventListener('click', () => showToast(`「${app.name}」功能待接入`));
+                if (hasPage) {
+                    card.href = app.url; card.target = '_blank'; card.rel = 'noopener';
+                    card.style.textDecoration = 'none'; card.style.color = 'inherit';
+                } else if (app.action === 'search') {
+                    card.addEventListener('click', openQuickSearch);
+                } else if (app.view) {
+                    card.addEventListener('click', () => clickNav(app.view));
+                } else {
+                    card.addEventListener('click', () => showToast(`「${app.name}」功能待接入`));
+                }
+                const chip = hasPage ? '打开应用 ' + ic('arrow-up-right','ic-xs')
+                           : (app.action === 'search' ? '打开搜索' : (app.view ? '打开模块' : '待接入'));
                 card.innerHTML = `
                     <div class="mod-card-head">
-                        <div class="mod-card-icon" style="background:${app.color};color:${app.textColor};">${app.icon}</div>
+                        <div class="mod-card-icon" style="background:${app.color};color:${app.textColor};">${ic(app.icon, 'ic-lg')}</div>
                         <div><div class="mod-card-title">${escapeHtml(app.name)}</div><div class="mod-card-sub">${escapeHtml(app.category)}</div></div>
                     </div>
-                    <div class="mod-card-foot"><span class="mod-chip gray">${hasPage ? '打开应用 ↗' : '待接入'}</span></div>
+                    <div class="mod-card-foot"><span class="mod-chip gray">${chip}</span></div>
                 `;
                 grid.appendChild(card);
             });
@@ -3167,7 +3269,7 @@
             if (summary) summary.textContent = `${list.length} 个目标`;
             if (stat) stat.textContent = `已达成 ${achieved} / 共 ${list.length}`;
             if (shown.length === 0) {
-                listEl.innerHTML = `<div class="mod-empty"><span class="empty-icon">🎯</span><div class="empty-title">${okrKeyword ? '没有匹配的目标' : '暂无目标'}</div><div>点击「新建目标」开始制定 OKR</div></div>`;
+                listEl.innerHTML = `<div class="mod-empty"><span class="empty-icon">${ic('target','ic-xl')}</span><div class="empty-title">${okrKeyword ? '没有匹配的目标' : '暂无目标'}</div><div>点击「新建目标」开始制定 OKR</div></div>`;
                 return;
             }
             listEl.innerHTML = '';
@@ -3197,12 +3299,12 @@
                 card.className = 'okr-card';
                 card.innerHTML = ''
                     + '<div class="okr-card-head">'
-                    + '<div class="okr-card-icon">🎯</div>'
+                    + '<div class="okr-card-icon">' + ic('target','ic-lg') + '</div>'
                     + `<div class="okr-card-main"><div class="okr-card-title">${escapeHtml(o.title)}</div><div class="okr-card-sub">${escapeHtml(o.cycle || currentQuarter())} · 负责人 ${escapeHtml(o.owner || '我')}</div></div>`
                     + `<span class="okr-status ${done ? 'done' : 'doing'}">${done ? '已达成' : '进行中'}</span>`
                     + '</div>'
                     + `<div class="okr-overall"><span class="okr-overall-label">整体进度</span><div class="okr-track"><div class="okr-fill${done ? ' done' : ''}" style="width:${pct}%"></div></div><span class="okr-pct${done ? ' done' : ''}">${pct}%</span></div>`
-                    + `<div class="okr-kr-title">📊 关键结果（${krs.length}）</div>`
+                    + `<div class="okr-kr-title">${ic('chart-bar','ic-sm')} 关键结果（${krs.length}）</div>`
                     + `<table class="okr-table"><thead><tr><th>关键结果</th><th>当前值</th><th>目标值</th><th>完成度</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table>`
                     + '<div class="okr-card-actions">'
                     + `<button class="mod-open-btn" data-act="kr-add" data-oid="${o.id}">+ 添加 KR</button>`
@@ -3292,9 +3394,9 @@
             renderOkrs();
             const after = okrPct(obj);
             if (before < 100 && after >= 100 && typeof pushMessage === 'function') {
-                pushMessage('system', '目标达成 🎉', `目标「${obj.title}」的所有关键结果均已达标！`, null);
+                pushMessage('system', '目标达成', `目标「${obj.title}」的所有关键结果均已达标！`, null);
                 renderMsgBadge();
-                showToast('🎉 目标达成！已同步到消息中心');
+                showToast('目标达成！已同步到消息中心');
             }
         }
 
@@ -3343,7 +3445,7 @@
                 item.className = 'memo-item';
                 item.innerHTML = `
                     <span class="memo-text">${memo.text}</span>
-                    <button class="delete-btn" data-id="${memo.id}">✕</button>
+                    <button class="delete-btn" data-id="${memo.id}">${ic('close','ic-sm')}</button>
                 `;
                 list.appendChild(item);
             });
@@ -3379,30 +3481,30 @@
         //    新增：数据展示（点击进入 data.html 数据大屏）
         // ==========================================
         const appsData = [
-            { id: 24, name: '数据展示', icon: '📊', color: '#e8f1fd', textColor: '#0071e3', category: '常用', url: 'data.html' },
-            { id: 1, name: 'ProcessOn', icon: '📊', color: '#e6f7ff', textColor: '#1e6fff', category: '常用', url: 'processon.html' },
-            { id: 2, name: 'PingCode', icon: '🚀', color: '#f0f5ff', textColor: '#2f54eb', category: '常用', url: '#' },
-            { id: 3, name: '用友会计', icon: '🤝', color: '#e6fffb', textColor: '#00b96b', category: '常用', url: '#' },
-            { id: 4, name: '飞书 CRM', icon: '✈️', color: '#fff1f0', textColor: '#f5222d', category: '常用', url: '#' },
-            { id: 5, name: 'OKR', icon: '📈', color: '#e6f7ff', textColor: '#1e6fff', category: '常用', url: '#' },
-            { id: 6, name: '敏捷搜索', icon: '🔍', color: '#fff7e6', textColor: '#fa8c16', category: '常用', url: '#' },
-            { id: 7, name: '番茄君', icon: '🍅', color: '#fff1f0', textColor: '#ff4d4f', category: '常用', url: '#' },
-            { id: 8, name: 'Seepln', icon: '📖', color: '#f0f5ff', textColor: '#1d39c4', category: '最近使用', url: '#' },
-            { id: 9, name: '飞书快查', icon: '📝', color: '#f9f0ff', textColor: '#722ed1', category: '项目管理', url: '#' },
-            { id: 10, name: 'API 调试', icon: '💻', color: '#e6fffb', textColor: '#08979c', category: '敏捷研发', url: '#' },
-            { id: 11, name: '赤狐', icon: '🦊', color: '#fff1f0', textColor: '#f5222d', category: '设计工具', url: '#' },
-            { id: 12, name: '飞书提醒', icon: '🔔', color: '#e6f7ff', textColor: '#096dd9', category: '待办工具', url: '#' },
-            { id: 13, name: 'Moka', icon: '📱', color: '#f5f5f5', textColor: '#595959', category: '最近使用', url: '#' },
-            { id: 14, name: '维拉日历', icon: '📅', color: '#e6f7ff', textColor: '#1e6fff', category: '最近使用', url: '#' },
-            { id: 15, name: '股书', icon: '💰', color: '#e6fffb', textColor: '#006d75', category: '数据分析', url: '#' },
-            { id: 16, name: '考试中心', icon: '📝', color: '#f0f5ff', textColor: '#2f54eb', category: '敏捷研发', url: '#' },
-            { id: 17, name: '帮助中心', icon: '❓', color: '#e6f7ff', textColor: '#0958d9', category: '客户服务', url: '#' },
-            { id: 18, name: '抗原检测', icon: '🧪', color: '#fff7e6', textColor: '#fa8c16', category: '待办工具', url: '#' },
-            { id: 19, name: '外出', icon: '🚶', color: '#fff7e6', textColor: '#fa8c16', category: '待办工具', url: '#' },
-            { id: 20, name: '云打印内网', icon: '🖨️', color: '#f0f5ff', textColor: '#1d39c4', category: '敏捷研发', url: '#' },
-            { id: 21, name: '加班', icon: '⏰', color: '#f0f5ff', textColor: '#2f54eb', category: '待办工具', url: '#' },
-            { id: 22, name: '问卷网', icon: '📝', color: '#e6fffb', textColor: '#08979c', category: '问卷调研', url: '#' },
-            { id: 23, name: 'Sentry 助手', icon: '🛡️', color: '#f9f0ff', textColor: '#722ed1', category: '敏捷研发', url: '#' }
+            { id: 24, name: '数据展示', icon: 'chart-bar', color: '#e8f1fd', textColor: '#0071e3', category: '常用', url: 'data.html' },
+            { id: 1, name: 'ProcessOn', icon: 'chart-bar', color: '#e6f7ff', textColor: '#1e6fff', category: '常用', url: 'processon.html' },
+            { id: 2, name: 'PingCode', icon: 'rocket', color: '#f0f5ff', textColor: '#2f54eb', category: '常用', url: '#' },
+            { id: 3, name: '用友会计', icon: 'briefcase', color: '#e6fffb', textColor: '#00b96b', category: '常用', url: '#' },
+            { id: 4, name: '飞书 CRM', icon: 'plane', color: '#fff1f0', textColor: '#f5222d', category: '常用', url: '#' },
+            { id: 5, name: 'OKR', icon: 'trend-up', color: '#e6f7ff', textColor: '#1e6fff', category: '常用', url: '#', view: 'OKR' },
+            { id: 6, name: '敏捷搜索', icon: 'search', color: '#fff7e6', textColor: '#fa8c16', category: '常用', url: '#', action: 'search' },
+            { id: 7, name: '番茄君', icon: 'timer', color: '#fff1f0', textColor: '#ff4d4f', category: '常用', url: '#' },
+            { id: 8, name: 'Seepln', icon: 'book', color: '#f0f5ff', textColor: '#1d39c4', category: '最近使用', url: '#' },
+            { id: 9, name: '飞书快查', icon: 'note', color: '#f9f0ff', textColor: '#722ed1', category: '项目管理', url: '#' },
+            { id: 10, name: 'API 调试', icon: 'code', color: '#e6fffb', textColor: '#08979c', category: '敏捷研发', url: '#' },
+            { id: 11, name: '赤狐', icon: 'palette', color: '#fff1f0', textColor: '#f5222d', category: '设计工具', url: '#' },
+            { id: 12, name: '飞书提醒', icon: 'bell', color: '#e6f7ff', textColor: '#096dd9', category: '待办工具', url: '#' },
+            { id: 13, name: 'Moka', icon: 'phone', color: '#f5f5f5', textColor: '#595959', category: '最近使用', url: '#' },
+            { id: 14, name: '维拉日历', icon: 'calendar', color: '#e6f7ff', textColor: '#1e6fff', category: '最近使用', url: '#' },
+            { id: 15, name: '股书', icon: 'wallet', color: '#e6fffb', textColor: '#006d75', category: '数据分析', url: '#' },
+            { id: 16, name: '考试中心', icon: 'list-check', color: '#f0f5ff', textColor: '#2f54eb', category: '敏捷研发', url: '#' },
+            { id: 17, name: '帮助中心', icon: 'help', color: '#e6f7ff', textColor: '#0958d9', category: '客户服务', url: '#' },
+            { id: 18, name: '抗原检测', icon: 'flask', color: '#fff7e6', textColor: '#fa8c16', category: '待办工具', url: '#' },
+            { id: 19, name: '外出', icon: 'walk', color: '#fff7e6', textColor: '#fa8c16', category: '待办工具', url: '#' },
+            { id: 20, name: '云打印内网', icon: 'printer', color: '#f0f5ff', textColor: '#1d39c4', category: '敏捷研发', url: '#' },
+            { id: 21, name: '加班', icon: 'alarm', color: '#f0f5ff', textColor: '#2f54eb', category: '待办工具', url: '#' },
+            { id: 22, name: '问卷网', icon: 'list-check', color: '#e6fffb', textColor: '#08979c', category: '问卷调研', url: '#' },
+            { id: 23, name: 'Sentry 助手', icon: 'shield', color: '#f9f0ff', textColor: '#722ed1', category: '敏捷研发', url: '#' }
         ];
 
         function renderApps(targetGridId, data) {
@@ -3416,7 +3518,7 @@
             data.forEach(app => {
                 const hasPage = app.url && app.url !== '#';
                 // 有独立页面的应用渲染为原生 <a> 链接：不会被浏览器弹窗拦截器拦截，
-                // 且支持 Ctrl+点击 / 中键新开；无页面的应用保留点击提示
+                // 且支持 Ctrl+点击 / 中键新开；其余按 action / view 分发
                 const card = document.createElement(hasPage ? 'a' : 'div');
                 card.className = 'app-card';
                 card.title = app.name;
@@ -3424,15 +3526,60 @@
                     card.href = app.url;
                     card.target = '_blank';
                     card.rel = 'noopener';
+                } else if (app.action === 'search') {
+                    card.addEventListener('click', openQuickSearch);
+                } else if (app.view) {
+                    card.addEventListener('click', () => clickNav(app.view));
                 } else {
                     card.addEventListener('click', () => showToast(`「${app.name}」功能待接入`));
                 }
                 card.innerHTML = `
-                    <div class="app-icon" style="background:${app.color}; color:${app.textColor};">${app.icon}</div>
+                    <div class="app-icon" style="background:${app.color}; color:${app.textColor};">${ic(app.icon, 'ic-md')}</div>
                     <div class="app-name">${app.name}</div>
                 `;
                 grid.appendChild(card);
             });
+
+        /** 按左侧导航的模块名触发对应导航点击，复用高亮 + 视图切换逻辑 */
+        function clickNav(label) {
+            const items = document.querySelectorAll('.sidebar .nav-item');
+            for (const item of items) {
+                let name = '';
+                for (const node of item.childNodes) {
+                    if (node.nodeType === 3 && node.textContent.trim()) { name = node.textContent.trim(); break; }
+                }
+                if (name === label) { item.click(); return true; }
+            }
+            return false;
+        }
+
+        /** 打开敏捷搜索弹窗 */
+        function openQuickSearch() {
+            openModal('searchModal');
+            setTimeout(() => document.getElementById('quickSearchInput')?.focus(), 50);
+        }
+
+        /** 执行搜索：必应 / Google，有关键词跳搜索结果页，留空打开对应首页 */
+        function doQuickSearch(engine) {
+            const kw = (document.getElementById('quickSearchInput')?.value || '').trim();
+            let url;
+            if (engine === 'bing') {
+                url = kw ? 'https://www.bing.com/search?q=' + encodeURIComponent(kw) + '&mkt=zh-CN'
+                         : 'https://www.bing.com/?mkt=zh-CN';
+            } else {
+                url = kw ? 'https://www.google.com/search?q=' + encodeURIComponent(kw)
+                         : 'https://www.google.com/';
+            }
+            window.open(url, '_blank', 'noopener');
+            closeModal('searchModal');
+        }
+
+        document.getElementById('searchBingBtn')?.addEventListener('click', () => doQuickSearch('bing'));
+        document.getElementById('searchGoogleBtn')?.addEventListener('click', () => doQuickSearch('google'));
+        document.getElementById('searchCancel')?.addEventListener('click', () => closeModal('searchModal'));
+        document.getElementById('quickSearchInput')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') doQuickSearch('bing');
+        });
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -3441,7 +3588,7 @@
             renderMemos();
             // 渲染消息中心（首次打开且无历史消息时给一条欢迎消息）
             if (localStorage.getItem(MSG_STORE) === null) {
-                pushMessage('system', '欢迎使用消息中心 👋', '任务的新增、完成与删除会自动同步到这里，点击任务消息可快速定位。', null);
+                pushMessage('system', '欢迎使用消息中心', '任务的新增、完成与删除会自动同步到这里，点击任务消息可快速定位。', null);
             } else {
                 renderMessages();
             }
@@ -3553,11 +3700,11 @@
             const avatar = p.avatar || '👤';
 
             const avatarBtn = document.getElementById('avatarBtn');
-            avatarBtn.textContent = avatar;
+            avatarBtn.innerHTML = (!avatar || avatar === '👤') ? ic('user', 'ic-avatar') : escapeHtml(avatar);
             avatarBtn.title = nickname + ' · 个人信息';
 
             document.getElementById('menuAvatar').textContent =
-                avatar === '👤' ? username.charAt(0).toUpperCase() : avatar;
+                (!avatar || avatar === '👤') ? username.charAt(0).toUpperCase() : avatar;
             document.getElementById('menuName').textContent = nickname;
             document.getElementById('menuRole').textContent =
                 (u.role === 'admin' ? '管理员' : '成员') + ' · ' + username;
@@ -3615,7 +3762,7 @@
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'avatar-option' + (opt === pickedAvatar ? ' selected' : '');
-                b.textContent = opt;
+                if (opt === '👤') b.innerHTML = ic('user', 'ic-md'); else b.textContent = opt;
                 b.addEventListener('click', () => {
                     pickedAvatar = opt;
                     picker.querySelectorAll('.avatar-option').forEach(x => x.classList.remove('selected'));
