@@ -616,6 +616,132 @@
             transform: translateX(-50%) translateY(0);
         }
 
+        /* ================= 消息中心 ================= */
+        #messageView { display: none; }
+
+        /* 侧边栏「消息」未读角标 */
+        .nav-badge {
+            margin-left: auto;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 9px;
+            background: #f54a45;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 18px;
+            text-align: center;
+        }
+        .nav-badge.hidden { display: none; }
+
+        .msg-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .msg-filters {
+            display: flex;
+            gap: 6px;
+            background: #ececf0;
+            border-radius: 9px;
+            padding: 3px;
+        }
+        .msg-filter-btn {
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text-secondary);
+            padding: 6px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .msg-filter-btn.active {
+            background: #fff;
+            color: var(--text-primary);
+            font-weight: 600;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .msg-actions { margin-left: auto; display: flex; gap: 8px; }
+        .msg-action-btn {
+            border: 1px solid #e8e8ed;
+            background: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text-primary);
+            padding: 6px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .msg-action-btn:hover { background: #f5f5f7; border-color: #d2d2d7; }
+
+        .msg-list { display: flex; flex-direction: column; gap: 10px; }
+        .msg-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: #fff;
+            border: 1px solid #e8e8ed;
+            border-radius: 14px;
+            padding: 16px 18px;
+            cursor: pointer;
+            transition: box-shadow 0.18s, transform 0.18s, border-color 0.18s;
+        }
+        .msg-item:hover {
+            box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+            transform: translateY(-1px);
+        }
+        .msg-item.unread { border-left: 3px solid var(--accent-blue); background: #fbfdff; }
+        .msg-icon {
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .msg-body { flex: 1; min-width: 0; }
+        .msg-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 3px;
+        }
+        .msg-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+        .msg-item.unread .msg-title::after {
+            content: '';
+            display: inline-block;
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        .msg-tag {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        .msg-tag.task { background: #e8f1fd; color: #0071e3; }
+        .msg-tag.system { background: #f0f0f2; color: #86868b; }
+        .msg-text { font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+        .msg-time { font-size: 12px; color: #a1a1a6; margin-top: 6px; }
+        .msg-empty {
+            text-align: center;
+            padding: 70px 20px;
+            color: var(--text-secondary);
+        }
+        .msg-empty .empty-icon { font-size: 48px; display: block; margin-bottom: 14px; }
+        .msg-empty .empty-title { font-size: 16px; color: var(--text-primary); margin-bottom: 6px; }
+
         /* ================= 小工具模块（任务 / 备忘录） ================= */
         .dashboard-widgets {
             display: grid;
@@ -1478,6 +1604,189 @@
         ::-webkit-scrollbar-track {
             background: transparent;
         }
+
+        /* ================= 通用模块视图（会议 / 文档 / 任务 / 更多） ================= */
+        .mod-view { display: none; }
+        .mod-intro {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin: -12px 0 22px;
+        }
+        .mod-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .mod-primary-btn {
+            border: none;
+            background: var(--accent-blue);
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 18px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: opacity 0.18s;
+        }
+        .mod-primary-btn:hover { opacity: 0.88; }
+        .mod-search {
+            border: 1px solid #e8e8ed;
+            background: #fff;
+            border-radius: 9px;
+            padding: 8px 13px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            min-width: 220px;
+        }
+        .mod-search:focus { border-color: var(--accent-blue); }
+        .mod-stat {
+            margin-left: auto;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .mod-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+        }
+        .mod-card {
+            background: #fff;
+            border: 1px solid #e8e8ed;
+            border-radius: 14px;
+            padding: 18px;
+            transition: box-shadow 0.18s, transform 0.18s;
+            position: relative;
+        }
+        .mod-card:hover {
+            box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+            transform: translateY(-2px);
+        }
+        .mod-card-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .mod-card-icon {
+            width: 42px; height: 42px;
+            border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .mod-card-title {
+            font-size: 15px; font-weight: 600; color: var(--text-primary);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .mod-card-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+        .mod-card-meta { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+        .mod-card-foot {
+            display: flex; align-items: center; gap: 8px; margin-top: 14px;
+        }
+        .mod-chip {
+            font-size: 11px; padding: 3px 9px; border-radius: 6px;
+            background: #e8f1fd; color: #0071e3; font-weight: 500;
+        }
+        .mod-chip.green { background: #e6f6ea; color: #1d7a3e; }
+        .mod-chip.gray { background: #f0f0f2; color: #86868b; }
+        .mod-chip.orange { background: #fff7e6; color: #fa8c16; }
+        .mod-mini-btn {
+            margin-left: auto; border: 1px solid #e8e8ed; background: #fff;
+            font-family: inherit; font-size: 12px; color: var(--text-secondary);
+            padding: 4px 11px; border-radius: 7px; cursor: pointer;
+        }
+        .mod-mini-btn:hover { color: #f54a45; border-color: #f5c0bd; }
+        .mod-open-btn {
+            border: none; background: #e8f1fd; color: #0071e3;
+            font-family: inherit; font-size: 12px; font-weight: 500;
+            padding: 4px 11px; border-radius: 7px; cursor: pointer;
+        }
+        .mod-empty {
+            text-align: center; padding: 70px 20px; color: var(--text-secondary);
+        }
+        .mod-empty .empty-icon { font-size: 48px; display: block; margin-bottom: 14px; }
+        .mod-empty .empty-title { font-size: 16px; color: var(--text-primary); margin-bottom: 6px; }
+        /* 文档编辑弹窗内的文本域 */
+        .doc-editor {
+            width: 100%; min-height: 240px; border: 1px solid #e8e8ed;
+            border-radius: 10px; padding: 12px; font-family: inherit;
+            font-size: 14px; line-height: 1.6; resize: vertical; outline: none;
+        }
+        .doc-editor:focus { border-color: var(--accent-blue); }
+        .doc-title-input {
+            width: 100%; border: 1px solid #e8e8ed; border-radius: 10px;
+            padding: 10px 12px; font-family: inherit; font-size: 15px;
+            font-weight: 600; outline: none; margin-bottom: 12px;
+        }
+        .doc-title-input:focus { border-color: var(--accent-blue); }
+
+        /* ================= OKR 目标管理（目标卡片 + KR 指标表格） ================= */
+        .okr-card {
+            background: #fff; border: 1px solid #e8e8ed; border-radius: 14px;
+            padding: 20px 22px; margin-bottom: 16px;
+        }
+        .okr-card-head {
+            display: flex; align-items: flex-start; gap: 12px; margin-bottom: 6px;
+        }
+        .okr-card-icon {
+            width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; background: #fff2e6; color: #fa8c16;
+        }
+        .okr-card-main { flex: 1; min-width: 0; }
+        .okr-card-title {
+            font-size: 16px; font-weight: 600; color: var(--text-primary);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .okr-card-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+        .okr-status {
+            font-size: 11px; padding: 4px 10px; border-radius: 6px; font-weight: 500;
+            white-space: nowrap; flex-shrink: 0;
+        }
+        .okr-status.doing { background: #e8f1fd; color: #0071e3; }
+        .okr-status.done  { background: #e6f6ea; color: #1d7a3e; }
+        .okr-overall { display: flex; align-items: center; gap: 12px; margin: 14px 0 18px; }
+        .okr-overall-label { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+        .okr-track { flex: 1; height: 8px; background: #f0f0f2; border-radius: 5px; overflow: hidden; }
+        .okr-fill {
+            height: 100%; border-radius: 5px; transition: width 0.3s;
+            background: linear-gradient(90deg, #0071e3, #55b4ff);
+        }
+        .okr-fill.done { background: linear-gradient(90deg, #1d7a3e, #52c41a); }
+        .okr-pct { font-size: 14px; font-weight: 700; color: var(--accent-blue); min-width: 44px; text-align: right; }
+        .okr-pct.done { color: #1d7a3e; }
+        .okr-kr-title {
+            font-size: 13px; font-weight: 600; color: var(--text-primary);
+            margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+        }
+        .okr-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .okr-table th {
+            text-align: left; font-size: 11px; color: var(--text-secondary); font-weight: 500;
+            padding: 8px 10px; background: #fafafa; border-bottom: 1px solid #eee;
+        }
+        .okr-table td {
+            padding: 9px 10px; border-bottom: 1px solid #f2f2f4;
+            color: var(--text-primary); vertical-align: middle;
+        }
+        .okr-table tr:last-child td { border-bottom: none; }
+        .okr-kr-name { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .okr-kr-num { white-space: nowrap; color: var(--text-secondary); }
+        .okr-kr-track { width: 92px; height: 6px; background: #f0f0f2; border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; }
+        .okr-kr-fill { height: 100%; background: #0071e3; border-radius: 4px; }
+        .okr-kr-fill.done { background: #52c41a; }
+        .okr-kr-ops { white-space: nowrap; }
+        .okr-link-btn {
+            border: none; background: none; color: #0071e3; font-family: inherit;
+            font-size: 12px; cursor: pointer; padding: 0 5px;
+        }
+        .okr-link-btn.danger { color: #f54a45; }
+        .okr-link-btn:hover { opacity: 0.7; }
+        .okr-empty-kr { font-size: 12px; color: var(--text-secondary); text-align: center; padding: 14px; }
+        .okr-card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
     </style>
 </head>
 <body>
@@ -1509,12 +1818,13 @@
         </div>
 
         <ul class="nav-menu">
-            <li class="nav-item"><span class="icon">💬</span>消息</li>
+            <li class="nav-item" id="navMessages"><span class="icon">💬</span>消息<span class="nav-badge hidden" id="msgBadge">0</span></li>
             <li class="nav-item active"><span class="icon">💻</span>工作台</li>
             <li class="nav-item"><span class="icon">📅</span>日历</li>
             <li class="nav-item"><span class="icon">📹</span>视频会议</li>
             <li class="nav-item"><span class="icon">📁</span>云文档</li>
             <li class="nav-item"><span class="icon">✅</span>任务</li>
+            <li class="nav-item"><span class="icon">🎯</span>OKR</li>
             <li class="nav-item"><span class="icon">⋯</span>更多</li>
         </ul>
 
@@ -1652,7 +1962,117 @@
             <div class="cal-grid" id="calGrid"></div>
         </div>
       </div>
+
+      <!-- ===== 消息视图 ===== -->
+      <div id="messageView">
+        <header class="top-header">
+            <h1>消息</h1>
+            <div class="header-actions">
+                <span id="msgSummary">全部消息</span>
+            </div>
+        </header>
+
+        <div class="msg-toolbar">
+            <div class="msg-filters" id="msgFilters">
+                <button class="msg-filter-btn active" data-filter="all">全部</button>
+                <button class="msg-filter-btn" data-filter="unread">未读</button>
+                <button class="msg-filter-btn" data-filter="task">任务</button>
+                <button class="msg-filter-btn" data-filter="system">系统</button>
+            </div>
+            <div class="msg-actions">
+                <button class="msg-action-btn" id="msgReadAllBtn">全部标为已读</button>
+                <button class="msg-action-btn" id="msgClearBtn">清空消息</button>
+            </div>
+        </div>
+
+        <div class="msg-list" id="msgList">
+            <!-- 消息列表由 JS 渲染 -->
+        </div>
+      </div>
+
+      <!-- ===== 视频会议视图 ===== -->
+      <div id="meetingView" class="mod-view">
+        <header class="top-header">
+            <h1>📹 视频会议</h1>
+            <div class="header-actions"><span id="meetingSummary">0 场会议</span></div>
+        </header>
+        <p class="mod-intro">快速创建与管理会议，会议信息保存在本机浏览器（演示用途，不含真实音视频能力）。</p>
+        <div class="mod-toolbar">
+            <button class="mod-primary-btn" id="meetingCreateBtn">+ 创建会议</button>
+            <input type="text" class="mod-search" id="meetingSearch" placeholder="搜索会议主题...">
+            <span class="mod-stat" id="meetingStat"></span>
+        </div>
+        <div class="mod-grid" id="meetingGrid"></div>
+      </div>
+
+      <!-- ===== 云文档视图 ===== -->
+      <div id="docsView" class="mod-view">
+        <header class="top-header">
+            <h1>📁 云文档</h1>
+            <div class="header-actions"><span id="docsSummary">0 篇文档</span></div>
+        </header>
+        <p class="mod-intro">在线新建与编辑文档，内容自动保存到本机浏览器。</p>
+        <div class="mod-toolbar">
+            <button class="mod-primary-btn" id="docsCreateBtn">+ 新建文档</button>
+            <input type="text" class="mod-search" id="docsSearch" placeholder="搜索文档标题...">
+            <span class="mod-stat" id="docsStat"></span>
+        </div>
+        <div class="mod-grid" id="docsGrid"></div>
+      </div>
+
+      <!-- ===== 任务中心视图 ===== -->
+      <div id="tasksView" class="mod-view">
+        <header class="top-header">
+            <h1>✅ 任务</h1>
+            <div class="header-actions"><span id="tasksViewSummary">0 项任务</span></div>
+        </header>
+        <p class="mod-intro">与工作台任务管理器共用同一份数据，状态变更会自动同步到消息中心。</p>
+        <div class="mod-toolbar">
+            <button class="mod-primary-btn" id="tasksViewAddBtn">+ 添加任务</button>
+            <input type="text" class="mod-search" id="tasksViewInput" placeholder="输入新任务，按回车添加...">
+            <span class="mod-stat" id="tasksViewStat"></span>
+        </div>
+        <div class="mod-grid" id="tasksViewGrid"></div>
+      </div>
+
+      <!-- ===== OKR 视图 ===== -->
+      <div id="okrView" class="mod-view">
+        <header class="top-header">
+            <h1>🎯 OKR 目标管理</h1>
+            <div class="header-actions"><span id="okrSummary">0 个目标</span></div>
+        </header>
+        <p class="mod-intro">目标（Objective）下可添加多个关键结果（KR），进度自动按数值计算，数据保存在本机浏览器。</p>
+        <div class="mod-toolbar">
+            <button class="mod-primary-btn" id="okrCreateBtn">+ 新建目标</button>
+            <input type="text" class="mod-search" id="okrSearch" placeholder="搜索目标...">
+            <span class="mod-stat" id="okrStat"></span>
+        </div>
+        <div id="okrList"></div>
+      </div>
+
+      <!-- ===== 更多视图 ===== -->
+      <div id="moreView" class="mod-view">
+        <header class="top-header">
+            <h1>⋯ 更多</h1>
+        </header>
+        <p class="mod-intro">访问项目中的全部应用与页面。</p>
+        <div class="mod-grid" id="moreGrid"></div>
+      </div>
     </main>
+
+    <!-- ================= 文档编辑弹窗 ================= -->
+    <div class="modal-mask" id="docModal">
+        <div class="modal">
+            <h3 id="docModalTitle">编辑文档</h3>
+            <div class="modal-sub">内容自动保存在本机浏览器</div>
+            <input type="text" class="doc-title-input" id="docEditTitle" placeholder="文档标题">
+            <textarea class="doc-editor" id="docEditBody" placeholder="在这里输入文档内容..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-plain" id="docEditCancel">取消</button>
+                <button class="btn-primary" id="docEditSave">保存</button>
+            </div>
+        </div>
+    </div>
 
     <!-- ================= 个人资料弹窗 ================= -->
     <div class="modal-mask" id="profileModal">
@@ -1861,13 +2281,39 @@
             item.addEventListener('click', () => {
                 document.querySelectorAll('.sidebar .nav-item').forEach(n => n.classList.remove('active'));
                 item.classList.add('active');
-                // 去掉图标 emoji 前缀，只保留中文模块名（如 "📅日历" → "日历"）
-                const name = item.textContent.trim().replace(/^[^\u4e00-\u9fa5]+/, '');
+                // 取第一个文本节点作为模块名，避免把未读角标数字拼进去
+                // （如 "💬消息0" 中应取 "消息" 而非 "消息0"）
+                let name = '';
+                for (const node of item.childNodes) {
+                    if (node.nodeType === 3 && node.textContent.trim()) {
+                        name = node.textContent.trim();
+                        break;
+                    }
+                }
+                if (!name) name = item.textContent.trim().replace(/^[^\u4e00-\u9fa5]+/, '');
                 if (name === '工作台') {
                     showView('workbench');
                 } else if (name === '日历') {
                     showView('calendar');
                     renderCalendar();
+                } else if (name === '消息') {
+                    showView('message');
+                    renderMessages();
+                } else if (name === '视频会议') {
+                    showView('meeting');
+                    renderMeetings();
+                } else if (name === '云文档') {
+                    showView('docs');
+                    renderDocs();
+                } else if (name === '任务') {
+                    showView('tasks');
+                    renderTasksView();
+                } else if (name === 'OKR') {
+                    showView('okr');
+                    renderOkrs();
+                } else if (name === '更多') {
+                    showView('more');
+                    renderMore();
                 } else {
                     showToast(`「${name}」模块开发中，敬请期待`);
                 }
@@ -1881,6 +2327,16 @@
             // 必须显式设置 block/none：设为 '' 会回落到样式表中 #calendarView 的 display:none 规则
             document.getElementById('workbenchView').style.display = name === 'workbench' ? 'block' : 'none';
             document.getElementById('calendarView').style.display = name === 'calendar' ? 'block' : 'none';
+            const msgView = document.getElementById('messageView');
+            if (msgView) msgView.style.display = name === 'message' ? 'block' : 'none';
+            // 通用模块视图
+            const modMap = { meeting: 'meetingView', docs: 'docsView', tasks: 'tasksView', okr: 'okrView', more: 'moreView' };
+            Object.keys(modMap).forEach(k => {
+                const el = document.getElementById(modMap[k]);
+                if (el) el.style.display = name === k ? 'block' : 'none';
+            });
+            // 进入消息视图后清掉未读角标由点击消息逐条处理；这里仅刷新渲染
+            if (name === 'message') renderMessages();
         }
 
         /* ---- 农历压缩数据表（1900-2100，经典算法） ---- */
@@ -2151,15 +2607,20 @@
                     task.completed = task.status === 'done';
                     localStorage.setItem('wb_tasks', JSON.stringify(tasks));
                     renderTasks();
+                    // 接入消息中心：完成时给祝贺消息，其它状态给更新消息
+                    if (task.status === 'done') pushTaskMessage('done', task);
+                    else pushTaskMessage('status', task);
                 });
             });
 
             list.querySelectorAll('.delete-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     const id = Number(e.target.getAttribute('data-id'));
+                    const removed = tasks.find(t => t.id === id);
                     tasks = tasks.filter(t => t.id !== id);
                     localStorage.setItem('wb_tasks', JSON.stringify(tasks));
                     renderTasks();
+                    if (removed) pushTaskMessage('delete', removed);
                 });
             });
         }
@@ -2180,11 +2641,686 @@
             localStorage.setItem('wb_tasks', JSON.stringify(tasks));
             input.value = '';
             renderTasks();
+            // 接入消息中心：新增任务自动生成「您有新的任务等待处理」
+            pushTaskMessage('add', tasks[tasks.length - 1]);
         }
 
         document.getElementById('addTaskBtn')?.addEventListener('click', addTask);
         document.getElementById('taskInput')?.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') addTask();
+        });
+
+        // ==========================================
+        // 4.5 消息中心（接入任务管理器）
+        //     - 任务的新增 / 状态变更 / 删除 / 清空都会生成一条消息
+        //     - 使用 localStorage('wb_messages') 持久化
+        //     - 支持全部 / 未读 / 任务 / 系统 筛选，未读角标
+        // ==========================================
+        const MSG_STORE = 'wb_messages';
+        let msgFilter = 'all';
+
+        function loadMessages() {
+            try { return JSON.parse(localStorage.getItem(MSG_STORE)) || []; }
+            catch (e) { return []; }
+        }
+        function saveMessages(list) {
+            localStorage.setItem(MSG_STORE, JSON.stringify(list));
+        }
+        // 生成一条消息：type='task' | 'system'
+        function pushMessage(type, title, text, taskId) {
+            const list = loadMessages();
+            list.unshift({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                type: type || 'system',
+                title: title || '通知',
+                text: text || '',
+                taskId: taskId || null,
+                time: new Date().toISOString(),
+                read: false
+            });
+            // 最多保留 200 条，避免无限增长
+            saveMessages(list.slice(0, 200));
+            renderMessages();
+        }
+        // 任务事件 → 消息的语义封装
+        function pushTaskMessage(kind, task, extraText) {
+            const t = task ? task.text : '';
+            if (kind === 'add') {
+                pushMessage('task', '您有新的任务等待处理', `「${t}」已加入任务列表，状态：待完成。`, task.id);
+            } else if (kind === 'status') {
+                const label = STATUS_META[task.status] ? STATUS_META[task.status].label : task.status;
+                pushMessage('task', '任务状态已更新', `「${t}」已切换为「${label}」。`, task.id);
+            } else if (kind === 'done') {
+                pushMessage('task', '任务已完成 🎉', `「${t}」已完成，干得漂亮！`, task.id);
+            } else if (kind === 'delete') {
+                pushMessage('task', '任务已删除', `「${t}」已从任务列表移除。`, null);
+            } else if (kind === 'clear') {
+                pushMessage('system', '任务列表已清空', extraText || '所有任务已被清空。', null);
+            }
+        }
+
+        function fmtMsgTime(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+            if (sameDay) return `今天 ${hm}`;
+            return `${d.getMonth() + 1}月${d.getDate()}日 ${hm}`;
+        }
+
+        function getUnreadCount() {
+            return loadMessages().filter(m => !m.read).length;
+        }
+
+        function renderMsgBadge() {
+            const badge = document.getElementById('msgBadge');
+            if (!badge) return;
+            const n = getUnreadCount();
+            badge.textContent = n > 99 ? '99+' : String(n);
+            badge.classList.toggle('hidden', n === 0);
+        }
+
+        function renderMessages() {
+            const listEl = document.getElementById('msgList');
+            if (!listEl) return;
+            const all = loadMessages();
+            let list = all;
+            if (msgFilter === 'unread') list = all.filter(m => !m.read);
+            else if (msgFilter === 'task') list = all.filter(m => m.type === 'task');
+            else if (msgFilter === 'system') list = all.filter(m => m.type === 'system');
+
+            const summary = document.getElementById('msgSummary');
+            if (summary) {
+                const unread = getUnreadCount();
+                summary.textContent = unread ? `${unread} 条未读` : '全部消息';
+            }
+
+            if (list.length === 0) {
+                const emptyText = msgFilter === 'unread' ? '没有未读消息' :
+                                  msgFilter === 'task' ? '暂无任务消息' :
+                                  msgFilter === 'system' ? '暂无系统消息' : '暂无消息';
+                listEl.innerHTML = `<div class="msg-empty"><span class="empty-icon">📭</span><div class="empty-title">${emptyText}</div><div>任务的新增、完成与删除会自动出现在这里</div></div>`;
+                renderMsgBadge();
+                return;
+            }
+
+            listEl.innerHTML = '';
+            list.forEach(m => {
+                const item = document.createElement('div');
+                item.className = 'msg-item' + (m.read ? '' : ' unread');
+                item.setAttribute('data-id', m.id);
+                const isTask = m.type === 'task';
+                const icon = isTask ? (m.title.indexOf('完成') >= 0 ? '✅' : '📋') : '🔔';
+                const iconBg = isTask ? '#e8f1fd' : '#f0f0f2';
+                const tagLabel = isTask ? '任务' : '系统';
+                item.innerHTML = `
+                    <div class="msg-icon" style="background:${iconBg}">${icon}</div>
+                    <div class="msg-body">
+                        <div class="msg-head">
+                            <span class="msg-title">${escapeHtml(m.title)}</span>
+                            <span class="msg-tag ${m.type}">${tagLabel}</span>
+                        </div>
+                        <div class="msg-text">${escapeHtml(m.text)}</div>
+                        <div class="msg-time">${fmtMsgTime(m.time)}</div>
+                    </div>
+                `;
+                item.addEventListener('click', () => onMessageClick(m));
+                listEl.appendChild(item);
+            });
+            renderMsgBadge();
+        }
+
+        function escapeHtml(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function onMessageClick(m) {
+            // 标记已读
+            const list = loadMessages();
+            const target = list.find(x => x.id === m.id);
+            if (target && !target.read) { target.read = true; saveMessages(list); }
+            renderMessages();
+            // 任务类消息：跳转到工作台并高亮对应任务
+            if (m.type === 'task' && m.taskId) {
+                const task = tasks.find(t => t.id === m.taskId);
+                if (task) {
+                    showView('workbench');
+                    document.querySelectorAll('.sidebar .nav-item').forEach(n => n.classList.remove('active'));
+                    const navWork = document.querySelector('.sidebar .nav-item:nth-child(2)');
+                    if (navWork) navWork.classList.add('active');
+                    setTimeout(() => highlightTask(m.taskId), 60);
+                    return;
+                }
+            }
+            showToast('消息已标为已读');
+        }
+
+        function highlightTask(id) {
+            const items = document.querySelectorAll('#taskList .task-item');
+            for (const it of items) {
+                const pill = it.querySelector('.status-pill');
+                if (pill && Number(pill.getAttribute('data-id')) === Number(id)) {
+                    it.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    it.style.transition = 'background 0.3s, box-shadow 0.3s';
+                    it.style.background = '#fffbe6';
+                    it.style.boxShadow = '0 0 0 2px #ffe58f';
+                    setTimeout(() => { it.style.background = ''; it.style.boxShadow = ''; }, 1800);
+                    break;
+                }
+            }
+        }
+
+        // 消息视图事件绑定
+        document.getElementById('msgFilters')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('.msg-filter-btn');
+            if (!btn) return;
+            document.querySelectorAll('.msg-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            msgFilter = btn.getAttribute('data-filter');
+            renderMessages();
+        });
+        document.getElementById('msgReadAllBtn')?.addEventListener('click', () => {
+            const list = loadMessages();
+            if (!list.length) { showToast('暂无消息'); return; }
+            list.forEach(m => m.read = true);
+            saveMessages(list);
+            renderMessages();
+            showToast('已全部标为已读');
+        });
+        document.getElementById('msgClearBtn')?.addEventListener('click', (e) => {
+            const list = loadMessages();
+            if (!list.length) { showToast('暂无消息'); return; }
+            if (!e.target.dataset.confirmed) {
+                e.target.dataset.confirmed = '1';
+                e.target.textContent = '再点一次确认清空';
+                setTimeout(() => { e.target.dataset.confirmed = ''; e.target.textContent = '清空消息'; }, 2500);
+                return;
+            }
+            saveMessages([]);
+            e.target.dataset.confirmed = '';
+            e.target.textContent = '清空消息';
+            renderMessages();
+            showToast('消息已清空');
+        });
+
+        // ==========================================
+        // 4.6 剩余模块：视频会议 / 云文档 / 任务中心 / 更多
+        //     全部使用 localStorage 持久化，风格统一
+        // ==========================================
+        function loadStore(key) {
+            try { return JSON.parse(localStorage.getItem(key)) || []; }
+            catch (e) { return []; }
+        }
+        function saveStore(key, list) { localStorage.setItem(key, JSON.stringify(list)); }
+        function fmtFullTime(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        /* ---------- 视频会议 ---------- */
+        const MEETING_STORE = 'wb_meetings';
+        let meetingKeyword = '';
+
+        function renderMeetings() {
+            const grid = document.getElementById('meetingGrid');
+            if (!grid) return;
+            let list = loadStore(MEETING_STORE);
+            const shown = meetingKeyword
+                ? list.filter(m => (m.title || '').toLowerCase().includes(meetingKeyword.toLowerCase()))
+                : list;
+            const summary = document.getElementById('meetingSummary');
+            const stat = document.getElementById('meetingStat');
+            const active = list.filter(m => m.status === 'ongoing').length;
+            if (summary) summary.textContent = `${list.length} 场会议`;
+            if (stat) stat.textContent = `进行中 ${active} / 共 ${list.length}`;
+            if (shown.length === 0) {
+                grid.innerHTML = `<div class="mod-empty" style="grid-column:1/-1;"><span class="empty-icon">📹</span><div class="empty-title">${meetingKeyword ? '没有匹配的会议' : '暂无会议'}</div><div>点击「创建会议」快速发起一场</div></div>`;
+                return;
+            }
+            grid.innerHTML = '';
+            shown.forEach(m => {
+                const chip = m.status === 'ongoing'
+                    ? '<span class="mod-chip green">进行中</span>'
+                    : '<span class="mod-chip gray">已结束</span>';
+                const card = document.createElement('div');
+                card.className = 'mod-card';
+                card.innerHTML = `
+                    <div class="mod-card-head">
+                        <div class="mod-card-icon" style="background:#e8f1fd;color:#0071e3;">📹</div>
+                        <div><div class="mod-card-title">${escapeHtml(m.title)}</div><div class="mod-card-sub">会议号 ${escapeHtml(m.code)}</div></div>
+                    </div>
+                    <div class="mod-card-meta">🕐 ${fmtFullTime(m.time)}<br>👥 ${escapeHtml(m.host || '我')} 发起</div>
+                    <div class="mod-card-foot">
+                        ${chip}
+                        <button class="mod-open-btn" data-act="toggle" data-id="${m.id}">${m.status === 'ongoing' ? '结束' : '重启'}</button>
+                        <button class="mod-mini-btn" data-act="del" data-id="${m.id}">删除</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            grid.querySelectorAll('[data-act]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = Number(e.target.getAttribute('data-id'));
+                    const act = e.target.getAttribute('data-act');
+                    let list2 = loadStore(MEETING_STORE);
+                    if (act === 'del') {
+                        list2 = list2.filter(x => x.id !== id);
+                        saveStore(MEETING_STORE, list2);
+                        showToast('会议已删除');
+                    } else {
+                        const m = list2.find(x => x.id === id);
+                        if (m) { m.status = m.status === 'ongoing' ? 'ended' : 'ongoing'; saveStore(MEETING_STORE, list2); }
+                        showToast(m && m.status === 'ongoing' ? '会议已开始' : '会议已结束');
+                    }
+                    renderMeetings();
+                });
+            });
+        }
+
+        function createMeeting() {
+            let title = prompt('请输入会议主题：', '新的视频会议');
+            if (title === null) return;
+            title = title.trim() || '未命名会议';
+            const list = loadStore(MEETING_STORE);
+            list.unshift({
+                id: Date.now(),
+                title: title,
+                code: String(Math.floor(100000 + Math.random() * 900000)),
+                time: new Date().toISOString(),
+                host: (typeof renderUserDisplay === 'function' ? '' : '') || '我',
+                status: 'ongoing'
+            });
+            saveStore(MEETING_STORE, list);
+            renderMeetings();
+            showToast('会议已创建');
+        }
+
+        document.getElementById('meetingCreateBtn')?.addEventListener('click', createMeeting);
+        document.getElementById('meetingSearch')?.addEventListener('input', (e) => {
+            meetingKeyword = e.target.value.trim();
+            renderMeetings();
+        });
+
+        /* ---------- 云文档 ---------- */
+        const DOC_STORE = 'wb_docs';
+        let docKeyword = '';
+        let editingDocId = null;
+
+        function renderDocs() {
+            const grid = document.getElementById('docsGrid');
+            if (!grid) return;
+            let list = loadStore(DOC_STORE);
+            const shown = docKeyword
+                ? list.filter(d => (d.title || '').toLowerCase().includes(docKeyword.toLowerCase()))
+                : list;
+            const summary = document.getElementById('docsSummary');
+            const stat = document.getElementById('docsStat');
+            if (summary) summary.textContent = `${list.length} 篇文档`;
+            if (stat) stat.textContent = `共 ${list.length} 篇`;
+            if (shown.length === 0) {
+                grid.innerHTML = `<div class="mod-empty" style="grid-column:1/-1;"><span class="empty-icon">📁</span><div class="empty-title">${docKeyword ? '没有匹配的文档' : '暂无文档'}</div><div>点击「新建文档」开始写作</div></div>`;
+                return;
+            }
+            grid.innerHTML = '';
+            shown.forEach(d => {
+                const preview = (d.body || '').replace(/\s+/g, ' ').slice(0, 60) || '（空文档）';
+                const card = document.createElement('div');
+                card.className = 'mod-card';
+                card.innerHTML = `
+                    <div class="mod-card-head">
+                        <div class="mod-card-icon" style="background:#f0f5ff;color:#2f54eb;">📄</div>
+                        <div><div class="mod-card-title">${escapeHtml(d.title)}</div><div class="mod-card-sub">更新于 ${fmtFullTime(d.updatedAt)}</div></div>
+                    </div>
+                    <div class="mod-card-meta">${escapeHtml(preview)}</div>
+                    <div class="mod-card-foot">
+                        <span class="mod-chip">文档</span>
+                        <button class="mod-open-btn" data-act="open" data-id="${d.id}">编辑</button>
+                        <button class="mod-mini-btn" data-act="del" data-id="${d.id}">删除</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            grid.querySelectorAll('[data-act]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = Number(e.target.getAttribute('data-id'));
+                    const act = e.target.getAttribute('data-act');
+                    if (act === 'open') {
+                        const d = loadStore(DOC_STORE).find(x => x.id === id);
+                        if (d) openDocEditor(d);
+                    } else if (act === 'del') {
+                        if (confirm('确定删除这篇文档吗？')) {
+                            saveStore(DOC_STORE, loadStore(DOC_STORE).filter(x => x.id !== id));
+                            renderDocs();
+                            showToast('文档已删除');
+                        }
+                    }
+                });
+            });
+        }
+
+        function openDocEditor(doc) {
+            editingDocId = doc ? doc.id : null;
+            document.getElementById('docModalTitle').textContent = doc ? '编辑文档' : '新建文档';
+            document.getElementById('docEditTitle').value = doc ? doc.title : '';
+            document.getElementById('docEditBody').value = doc ? (doc.body || '') : '';
+            openModal('docModal');
+            setTimeout(() => document.getElementById('docEditTitle').focus(), 50);
+        }
+
+        function saveDocEditor() {
+            const title = document.getElementById('docEditTitle').value.trim() || '未命名文档';
+            const body = document.getElementById('docEditBody').value;
+            let list = loadStore(DOC_STORE);
+            if (editingDocId) {
+                const d = list.find(x => x.id === editingDocId);
+                if (d) { d.title = title; d.body = body; d.updatedAt = new Date().toISOString(); }
+            } else {
+                list.unshift({ id: Date.now(), title, body, updatedAt: new Date().toISOString() });
+            }
+            saveStore(DOC_STORE, list);
+            closeModal('docModal');
+            renderDocs();
+            showToast('文档已保存');
+        }
+
+        document.getElementById('docsCreateBtn')?.addEventListener('click', () => openDocEditor(null));
+        document.getElementById('docsSearch')?.addEventListener('input', (e) => {
+            docKeyword = e.target.value.trim();
+            renderDocs();
+        });
+        document.getElementById('docEditSave')?.addEventListener('click', saveDocEditor);
+        document.getElementById('docEditCancel')?.addEventListener('click', () => closeModal('docModal'));
+
+        /* ---------- 任务中心（复用工作台 tasks 数据） ---------- */
+        function renderTasksView() {
+            const grid = document.getElementById('tasksViewGrid');
+            if (!grid) return;
+            const summary = document.getElementById('tasksViewSummary');
+            const stat = document.getElementById('tasksViewStat');
+            if (summary) summary.textContent = `${tasks.length} 项任务`;
+            const done = tasks.filter(t => t.status === 'done').length;
+            if (stat) stat.textContent = `已完成 ${done} / 共 ${tasks.length}`;
+            if (tasks.length === 0) {
+                grid.innerHTML = `<div class="mod-empty" style="grid-column:1/-1;"><span class="empty-icon">✅</span><div class="empty-title">暂无任务</div><div>在上方输入任务并按回车添加</div></div>`;
+                return;
+            }
+            grid.innerHTML = '';
+            tasks.forEach(task => {
+                const meta = STATUS_META[task.status] || STATUS_META.pending;
+                const card = document.createElement('div');
+                card.className = 'mod-card';
+                card.innerHTML = `
+                    <div class="mod-card-head">
+                        <div class="mod-card-icon" style="background:${meta.bg};color:${meta.color};">✅</div>
+                        <div><div class="mod-card-title ${task.status === 'done' ? 'completed' : ''}">${escapeHtml(task.text)}</div><div class="mod-card-sub">${task.createdAt ? fmtFullTime(task.createdAt) : ''}</div></div>
+                    </div>
+                    <div class="mod-card-foot">
+                        <button class="status-pill" data-act="status" data-id="${task.id}" style="color:${meta.color};background:${meta.bg};">${meta.label}</button>
+                        <button class="mod-mini-btn" data-act="del" data-id="${task.id}">删除</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            grid.querySelectorAll('[data-act]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = Number(e.target.getAttribute('data-id'));
+                    const act = e.target.getAttribute('data-act');
+                    const task = tasks.find(t => t.id === id);
+                    if (!task) return;
+                    if (act === 'status') {
+                        const idx = STATUS_ORDER.indexOf(task.status || 'pending');
+                        task.status = STATUS_ORDER[(idx + 1) % STATUS_ORDER.length];
+                        task.completed = task.status === 'done';
+                        saveStore('wb_tasks', tasks);
+                        if (task.status === 'done') pushTaskMessage('done', task);
+                        else pushTaskMessage('status', task);
+                    } else if (act === 'del') {
+                        tasks = tasks.filter(t => t.id !== id);
+                        saveStore('wb_tasks', tasks);
+                        pushTaskMessage('delete', task);
+                    }
+                    renderTasksView();
+                    renderTasks();
+                });
+            });
+        }
+
+        function addTaskFromView() {
+            const input = document.getElementById('tasksViewInput');
+            const text = (input?.value || '').trim();
+            if (!text) return;
+            const t = { id: Date.now(), text, status: 'pending', completed: false, createdAt: new Date().toISOString() };
+            tasks.push(t);
+            saveStore('wb_tasks', tasks);
+            if (input) input.value = '';
+            pushTaskMessage('add', t);
+            renderTasksView();
+            renderTasks();
+        }
+        document.getElementById('tasksViewAddBtn')?.addEventListener('click', addTaskFromView);
+        document.getElementById('tasksViewInput')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTaskFromView();
+        });
+
+        /* ---------- 更多（全部应用入口） ---------- */
+        function renderMore() {
+            const grid = document.getElementById('moreGrid');
+            if (!grid || typeof appsData === 'undefined') return;
+            grid.innerHTML = '';
+            appsData.forEach(app => {
+                const hasPage = app.url && app.url !== '#';
+                const card = document.createElement(hasPage ? 'a' : 'div');
+                card.className = 'mod-card';
+                if (hasPage) { card.href = app.url; card.target = '_blank'; card.rel = 'noopener'; card.style.textDecoration = 'none'; card.style.color = 'inherit'; }
+                else card.addEventListener('click', () => showToast(`「${app.name}」功能待接入`));
+                card.innerHTML = `
+                    <div class="mod-card-head">
+                        <div class="mod-card-icon" style="background:${app.color};color:${app.textColor};">${app.icon}</div>
+                        <div><div class="mod-card-title">${escapeHtml(app.name)}</div><div class="mod-card-sub">${escapeHtml(app.category)}</div></div>
+                    </div>
+                    <div class="mod-card-foot"><span class="mod-chip gray">${hasPage ? '打开应用 ↗' : '待接入'}</span></div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 4.7 OKR 目标管理（目标 + KR 指标表格）
+        // ==========================================
+        const OKR_STORE = 'wb_okrs';
+        let okrKeyword = '';
+
+        function currentQuarter() {
+            const d = new Date();
+            return d.getFullYear() + 'Q' + (Math.floor(d.getMonth() / 3) + 1);
+        }
+        function krPct(kr) {
+            const t = Number(kr.target) || 0;
+            const c = Number(kr.current) || 0;
+            if (t <= 0) return 0;
+            return Math.max(0, Math.min(100, Math.round(c / t * 100)));
+        }
+        function okrPct(o) {
+            const krs = o.krs || [];
+            if (!krs.length) return 0;
+            let sum = 0;
+            krs.forEach(k => { sum += krPct(k); });
+            return Math.round(sum / krs.length);
+        }
+
+        function renderOkrs() {
+            const listEl = document.getElementById('okrList');
+            if (!listEl) return;
+            const list = loadStore(OKR_STORE);
+            const shown = okrKeyword
+                ? list.filter(o => (o.title || '').toLowerCase().includes(okrKeyword.toLowerCase()))
+                : list;
+            const summary = document.getElementById('okrSummary');
+            const stat = document.getElementById('okrStat');
+            const achieved = list.filter(o => okrPct(o) >= 100).length;
+            if (summary) summary.textContent = `${list.length} 个目标`;
+            if (stat) stat.textContent = `已达成 ${achieved} / 共 ${list.length}`;
+            if (shown.length === 0) {
+                listEl.innerHTML = `<div class="mod-empty"><span class="empty-icon">🎯</span><div class="empty-title">${okrKeyword ? '没有匹配的目标' : '暂无目标'}</div><div>点击「新建目标」开始制定 OKR</div></div>`;
+                return;
+            }
+            listEl.innerHTML = '';
+            shown.forEach(o => {
+                const pct = okrPct(o);
+                const done = pct >= 100;
+                const krs = o.krs || [];
+                let rows = '';
+                if (!krs.length) {
+                    rows = '<tr><td colspan="5" class="okr-empty-kr">还没有关键结果，点击下方「+ 添加 KR」开始</td></tr>';
+                } else {
+                    krs.forEach(k => {
+                        const kp = krPct(k);
+                        rows += '<tr>'
+                            + `<td class="okr-kr-name">${escapeHtml(k.title)}</td>`
+                            + `<td class="okr-kr-num">${k.current}</td>`
+                            + `<td class="okr-kr-num">${k.target} ${escapeHtml(k.unit || '')}</td>`
+                            + `<td><span class="okr-kr-track"><span class="okr-kr-fill${kp >= 100 ? ' done' : ''}" style="width:${kp}%"></span></span> <span class="okr-kr-num">${kp}%</span></td>`
+                            + `<td class="okr-kr-ops">`
+                            + `<button class="okr-link-btn" data-act="kr-update" data-id="${k.id}" data-oid="${o.id}">更新</button>`
+                            + `<button class="okr-link-btn" data-act="kr-edit" data-id="${k.id}" data-oid="${o.id}">编辑</button>`
+                            + `<button class="okr-link-btn danger" data-act="kr-del" data-id="${k.id}" data-oid="${o.id}">删除</button>`
+                            + '</td></tr>';
+                    });
+                }
+                const card = document.createElement('div');
+                card.className = 'okr-card';
+                card.innerHTML = ''
+                    + '<div class="okr-card-head">'
+                    + '<div class="okr-card-icon">🎯</div>'
+                    + `<div class="okr-card-main"><div class="okr-card-title">${escapeHtml(o.title)}</div><div class="okr-card-sub">${escapeHtml(o.cycle || currentQuarter())} · 负责人 ${escapeHtml(o.owner || '我')}</div></div>`
+                    + `<span class="okr-status ${done ? 'done' : 'doing'}">${done ? '已达成' : '进行中'}</span>`
+                    + '</div>'
+                    + `<div class="okr-overall"><span class="okr-overall-label">整体进度</span><div class="okr-track"><div class="okr-fill${done ? ' done' : ''}" style="width:${pct}%"></div></div><span class="okr-pct${done ? ' done' : ''}">${pct}%</span></div>`
+                    + `<div class="okr-kr-title">📊 关键结果（${krs.length}）</div>`
+                    + `<table class="okr-table"><thead><tr><th>关键结果</th><th>当前值</th><th>目标值</th><th>完成度</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table>`
+                    + '<div class="okr-card-actions">'
+                    + `<button class="mod-open-btn" data-act="kr-add" data-oid="${o.id}">+ 添加 KR</button>`
+                    + `<button class="mod-mini-btn" data-act="obj-rename" data-oid="${o.id}" style="margin-left:0;">重命名</button>`
+                    + `<button class="mod-mini-btn" data-act="obj-del" data-oid="${o.id}" style="margin-left:0;color:#f54a45;">删除目标</button>`
+                    + '</div>';
+                listEl.appendChild(card);
+            });
+            listEl.querySelectorAll('[data-act]').forEach(btn => {
+                btn.addEventListener('click', e => {
+                    const act = e.target.getAttribute('data-act');
+                    const oid = Number(e.target.getAttribute('data-oid'));
+                    const kid = Number(e.target.getAttribute('data-id'));
+                    handleOkrAction(act, oid, kid);
+                });
+            });
+        }
+
+        function handleOkrAction(act, oid, kid) {
+            let list = loadStore(OKR_STORE);
+            const obj = list.find(o => o.id === oid);
+            if (!obj) return;
+            const before = okrPct(obj);
+
+            if (act === 'obj-del') {
+                if (!confirm(`确定删除目标「${obj.title}」及其全部关键结果吗？`)) return;
+                list = list.filter(o => o.id !== oid);
+                saveStore(OKR_STORE, list);
+                showToast('目标已删除');
+                renderOkrs();
+                return;
+            }
+            if (act === 'obj-rename') {
+                const t = prompt('修改目标名称：', obj.title);
+                if (t === null || !t.trim()) return;
+                obj.title = t.trim();
+                saveStore(OKR_STORE, list);
+                showToast('目标已更新');
+                renderOkrs();
+                return;
+            }
+
+            obj.krs = obj.krs || [];
+            if (act === 'kr-add') {
+                const kt = prompt('关键结果描述：', '如：月活跃用户达到 10 万');
+                if (kt === null || !kt.trim()) return;
+                const tv = prompt('目标值（数字）：', '100');
+                if (tv === null || !(Number(tv) > 0)) { showToast('目标值需为正数'); return; }
+                const cv = prompt('当前值（数字）：', '0');
+                if (cv === null || isNaN(Number(cv))) { showToast('当前值需为数字'); return; }
+                let unit = prompt('单位（可选，如 万 / % / 个）：', '');
+                if (unit === null) unit = '';
+                obj.krs.push({
+                    id: Date.now() + Math.floor(Math.random() * 1000),
+                    title: kt.trim(), target: Number(tv), current: Number(cv), unit: unit.trim()
+                });
+                saveStore(OKR_STORE, list);
+                showToast('关键结果已添加');
+            } else if (act === 'kr-edit') {
+                const kr = obj.krs.find(k => k.id === kid);
+                if (!kr) return;
+                const nt = prompt('修改关键结果描述：', kr.title);
+                if (nt === null || !nt.trim()) return;
+                kr.title = nt.trim();
+                const ntv = prompt('目标值（数字）：', kr.target);
+                if (ntv === null || !(Number(ntv) > 0)) { showToast('目标值需为正数'); return; }
+                kr.target = Number(ntv);
+                let nu = prompt('单位（可选）：', kr.unit || '');
+                if (nu === null) nu = '';
+                kr.unit = nu.trim();
+                saveStore(OKR_STORE, list);
+                showToast('关键结果已更新');
+            } else if (act === 'kr-update') {
+                const kr = obj.krs.find(k => k.id === kid);
+                if (!kr) return;
+                const nc = prompt(`更新当前值（目标 ${kr.target} ${kr.unit || ''}）：`, kr.current);
+                if (nc === null || isNaN(Number(nc))) { showToast('请输入有效数字'); return; }
+                kr.current = Number(nc);
+                saveStore(OKR_STORE, list);
+            } else if (act === 'kr-del') {
+                if (!confirm('删除这条关键结果？')) return;
+                obj.krs = obj.krs.filter(k => k.id !== kid);
+                saveStore(OKR_STORE, list);
+                showToast('关键结果已删除');
+            }
+
+            renderOkrs();
+            const after = okrPct(obj);
+            if (before < 100 && after >= 100 && typeof pushMessage === 'function') {
+                pushMessage('system', '目标达成 🎉', `目标「${obj.title}」的所有关键结果均已达标！`, null);
+                renderMsgBadge();
+                showToast('🎉 目标达成！已同步到消息中心');
+            }
+        }
+
+        function createOkr() {
+            const t = prompt('请输入目标名称（Objective）：', '如：提升产品用户体验');
+            if (t === null || !t.trim()) return;
+            let cycle = prompt('周期（如 2026Q4）：', currentQuarter());
+            if (cycle === null) cycle = currentQuarter();
+            const list = loadStore(OKR_STORE);
+            list.unshift({
+                id: Date.now(),
+                title: t.trim(),
+                cycle: (cycle.trim() || currentQuarter()),
+                owner: '我',
+                krs: [],
+                createdAt: new Date().toISOString()
+            });
+            saveStore(OKR_STORE, list);
+            renderOkrs();
+            showToast('目标已创建，接下来添加关键结果吧');
+        }
+
+        document.getElementById('okrCreateBtn')?.addEventListener('click', createOkr);
+        document.getElementById('okrSearch')?.addEventListener('input', e => {
+            okrKeyword = e.target.value.trim();
+            renderOkrs();
         });
 
         // ==========================================
@@ -2303,6 +3439,13 @@
             // 渲染任务和备忘录
             renderTasks();
             renderMemos();
+            // 渲染消息中心（首次打开且无历史消息时给一条欢迎消息）
+            if (localStorage.getItem(MSG_STORE) === null) {
+                pushMessage('system', '欢迎使用消息中心 👋', '任务的新增、完成与删除会自动同步到这里，点击任务消息可快速定位。', null);
+            } else {
+                renderMessages();
+            }
+            renderMsgBadge();
 
             // 渲染应用
             const commonApps = appsData.filter(app => app.category === '常用');
@@ -2520,12 +3663,15 @@
                 setTimeout(() => { e.target.dataset.confirmed = ''; e.target.textContent = '清空任务'; }, 2500);
                 return;
             }
+            const clearedCount = tasks.length;
             tasks = [];
             localStorage.setItem('wb_tasks', '[]');
             renderTasks();
             e.target.dataset.confirmed = '';
             e.target.textContent = '清空任务';
             showToast('任务已清空');
+            // 接入消息中心
+            pushTaskMessage('clear', null, `已清空全部 ${clearedCount} 项任务。`);
         });
 
         document.getElementById('clearMemosBtn').addEventListener('click', (e) => {
@@ -2739,6 +3885,7 @@
         renderUserDisplay();
         applyWbSettings();
         initCalFx();
+        renderMsgBadge();
     </script>
 
     <!-- 保留原有的刷新守卫 -->
