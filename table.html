@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据表格</title>
+    <style>
+        :root {
+            --font-apple: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+                          "PingFang SC", "Helvetica Neue", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            --text-primary: #1d1d1f;
+            --text-secondary: #86868b;
+            --text-tertiary: #a1a1a6;
+            --accent-blue: #0071e3;
+            --bg-page: #f5f5f7;
+            --card-border: #e8e8ed;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            font-family: var(--font-apple);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        body {
+            background: var(--bg-page);
+            color: var(--text-primary);
+            font-size: 15px;
+            line-height: 1.45;
+            letter-spacing: -0.01em;
+            min-height: 100vh;
+            padding: 26px 32px 40px;
+        }
+        .page { max-width: 1600px; margin: 0 auto; }
+
+        .page-header {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            gap: 20px; margin-bottom: 18px; flex-wrap: wrap;
+        }
+        .header-left h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+        .header-meta { margin-top: 7px; font-size: 13px; color: var(--text-secondary); }
+        .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: inherit; font-size: 13px; font-weight: 500;
+            padding: 8px 16px; border-radius: 980px; cursor: pointer;
+            border: 1px solid transparent; text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .btn-primary { background: var(--accent-blue); color: #fff; }
+        .btn-primary:hover { background: #0077ed; box-shadow: 0 5px 14px rgba(0,113,227,0.3); }
+        .btn-ghost { background: transparent; color: var(--text-secondary); border-color: var(--card-border); }
+        .btn-ghost:hover { color: var(--text-primary); border-color: #d2d2d7; background: #fff; }
+
+        .card {
+            background: #fff; border: 1px solid var(--card-border);
+            border-radius: 16px; padding: 22px 24px;
+            animation: fadeUp 0.45s ease backwards;
+        }
+        .notice {
+            background: rgba(0, 113, 227, 0.07);
+            border: 1px solid rgba(0, 113, 227, 0.16);
+            color: #0a58a8; border-radius: 12px;
+            padding: 12px 16px; font-size: 13px; margin-bottom: 18px;
+            display: flex; align-items: flex-start; gap: 10px; line-height: 1.55;
+        }
+        .notice .ico { flex: 0 0 auto; font-weight: 700; }
+        .notice strong { color: #074b91; }
+
+        /* 维度分组标签页 */
+        .dim-tabs {
+            display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+        }
+        .dim-tab {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: inherit; font-size: 13px; font-weight: 500;
+            padding: 7px 14px; border-radius: 980px; cursor: pointer;
+            border: 1px solid var(--card-border); background: #fff; color: var(--text-secondary);
+            transition: all 0.18s ease;
+        }
+        .dim-tab:hover { border-color: #d2d2d7; color: var(--text-primary); }
+        .dim-tab.active { background: var(--text-primary); border-color: var(--text-primary); color: #fff; }
+        .dim-tab .dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+        .dim-tab .cnt { font-size: 11px; opacity: 0.65; }
+        .dim-desc { font-size: 12.5px; color: var(--text-secondary); margin: -8px 0 14px; min-height: 18px; }
+
+        .table-head-row {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+        }
+        .table-head-row h2 { font-size: 17px; font-weight: 600; }
+        .save-state { font-size: 12px; color: var(--text-tertiary); }
+        .save-state.saved { color: #1d8042; }
+
+        .table-scroll { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+        thead th {
+            text-align: left; font-size: 12px; font-weight: 600;
+            color: var(--text-secondary); padding: 9px 12px;
+            border-bottom: 1px solid var(--card-border); white-space: nowrap;
+            background: #fafafa;
+        }
+        thead tr.group-row th {
+            font-size: 11px; font-weight: 700; color: #fff;
+            border-bottom: 1px solid #e8e8ed; padding: 7px 12px; text-align: center;
+            letter-spacing: 0.02em;
+        }
+        thead th.num, tbody td.num { text-align: right; }
+        thead th.linked { color: #0071e3; }
+        tbody td { padding: 8px 12px; border-bottom: 1px solid #f0f0f2; vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #fafbff; }
+
+        .cell-input {
+            width: 100%; min-width: 84px;
+            font-family: inherit; font-size: 14px; color: var(--text-primary);
+            border: 1px solid transparent; background: transparent;
+            border-radius: 7px; padding: 6px 8px; outline: none;
+            font-variant-numeric: tabular-nums;
+            transition: all 0.15s ease;
+        }
+        .cell-input:hover { border-color: #ececf0; }
+        .cell-input:focus { border-color: var(--accent-blue); background: #fff; box-shadow: 0 0 0 3px rgba(0,113,227,0.10); }
+        .cell-input::placeholder { color: #c7c7cc; }
+        td.num .cell-input { text-align: right; }
+        .date-input { min-width: 132px; }
+        .note-input { min-width: 150px; }
+
+        .link-tag {
+            display: inline-block; font-size: 10px; font-weight: 600;
+            color: #0071e3; background: rgba(0,113,227,0.09);
+            border-radius: 5px; padding: 1px 5px; margin-left: 5px; vertical-align: middle;
+        }
+
+        .del-btn {
+            border: none; background: transparent; color: var(--text-tertiary);
+            cursor: pointer; font-size: 17px; line-height: 1; padding: 4px 8px; border-radius: 6px;
+        }
+        .del-btn:hover { color: #c9302c; background: rgba(255,59,48,0.08); }
+
+        .field-hint { font-size: 10.5px; color: var(--text-tertiary); font-weight: 400; display: block; margin-top: 2px; }
+        .empty-row td { text-align: center; color: var(--text-tertiary); padding: 28px; }
+
+        .footer-tip { margin-top: 16px; font-size: 12px; color: var(--text-tertiary); line-height: 1.6; }
+        .footer-tip code { background: #f2f2f7; padding: 1px 5px; border-radius: 4px; font-size: 11.5px; }
+        @keyframes fadeUp { from { opacity:0; transform: translateY(12px);} to {opacity:1; transform:translateY(0);} }
+        @media (max-width: 900px) { body { padding: 18px; } .card { padding: 16px; } }
+    </style>
+</head>
+<body>
+<div class="page">
+    <header class="page-header">
+        <div class="header-left">
+            <h1>数据表格</h1>
+            <div class="header-meta" id="saveMeta">在线编辑 · 自动保存到本地浏览器</div>
+        </div>
+        <div class="header-right">
+            <a class="btn btn-ghost" href="data.html">数据展示 →</a>
+            <a class="btn btn-ghost" href="app.html">← 返回工作台</a>
+            <button class="btn btn-primary" id="addRowBtn">＋ 新增一行</button>
+        </div>
+    </header>
+
+    <div class="notice">
+        <span class="ico">ⓘ</span>
+        <span>按维度录入运营指标：<strong>核心 4 项</strong>直接驱动展示页 KPI，<strong>渠道维度 5 项</strong>驱动「渠道访问量对比」；其余字段留空则沿用页面模拟值，填入后自动生效。数据保存在当前浏览器，刷新不丢失。</span>
+    </div>
+
+    <div class="dim-tabs" id="dimTabs"></div>
+    <div class="dim-desc" id="dimDesc"></div>
+
+    <div class="card">
+        <div class="table-head-row">
+            <h2>运营指标数据表</h2>
+            <span class="save-state saved" id="saveState">已保存</span>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+        <div class="footer-tip">
+            说明：本表为本地网页数据表（浏览器 localStorage 存储），适合单机使用；如需多人在线协作或服务端持久化，可后续接入后端接口替换 <code>loadRows / saveRows</code> 两个函数即可。字段 schema 集中在脚本顶部 <code>GROUPS / FIELDS</code>，方便扩展或对接真实接口。
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+    const KEY = 'wb_dashboard_table';
+
+    // ============================================================
+    // 字段 Schema（集中定义，方便扩展或对接真实接口）
+    // ------------------------------------------------------------
+    // linked: 与数据展示页的联动字段
+    //   'visits' / 'sales' / 'users' / 'rate'  -> 驱动 KPI
+    //   'channel:*'                            -> 驱动「渠道访问量对比」
+    // ============================================================
+    const GROUPS = [
+        { id: 'core',    name: '核心联动', color: '#0071e3', desc: '与展示页 KPI 直接联动的 4 项核心指标（含趋势图访问量/销售额）' },
+        { id: 'traffic', name: '流量维度', color: '#0071e3', desc: '访问规模与流量质量：PV、UV、浏览深度、跳出率、停留时长' },
+        { id: 'trade',   name: '交易维度', color: '#34c759', desc: '成交与营收：销售额、订单数、客单价、支付转化率、退款' },
+        { id: 'user',    name: '用户维度', color: '#ff9500', desc: '用户增长与黏性：新增/活跃/复购用户、次日留存率' },
+        { id: 'channel', name: '渠道维度', color: '#af52de', desc: '今日各渠道访问量，直接驱动展示页「渠道访问量对比」条形图' },
+        { id: 'quality', name: '体验质量', color: '#ff3b30', desc: '服务与口碑：客诉数、好评率、支付成功率' },
+        { id: 'all',     name: '全部维度', color: '#1d1d1f', desc: '按维度分组显示全部指标（可横向滚动查看）' }
+    ];
+
+    // type: date | number | text；unit 显示在表头；dec 控制小数位（step）
+    const FIELDS = [
+        // 基础
+        { key: 'date', label: '日期', group: 'base', type: 'date', spanAll: true },
+
+        // 流量维度
+        { key: 'visits',      label: '今日访问量',   group: 'traffic', type: 'number', unit: '次', linked: 'visits', hint: '展示页直接读取' },
+        { key: 'uv',          label: '独立访客 UV',  group: 'traffic', type: 'number', unit: '人' },
+        { key: 'pageViews',   label: '页面浏览量',   group: 'traffic', type: 'number', unit: '页' },
+        { key: 'bounce',      label: '跳出率',       group: 'traffic', type: 'number', unit: '%', dec: 0.1 },
+        { key: 'avgDuration', label: '平均停留',     group: 'traffic', type: 'number', unit: '秒' },
+
+        // 交易维度
+        { key: 'sales',   label: '今日销售额',   group: 'trade', type: 'number', unit: '¥', linked: 'sales', hint: '展示页直接读取' },
+        { key: 'orders',  label: '订单数',       group: 'trade', type: 'number', unit: '单' },
+        { key: 'aov',     label: '客单价',       group: 'trade', type: 'number', unit: '¥', dec: 0.1 },
+        { key: 'rate',    label: '支付转化率',   group: 'trade', type: 'number', unit: '%', dec: 0.1, linked: 'rate', hint: '展示页直接读取' },
+        { key: 'refund',  label: '退款金额',     group: 'trade', type: 'number', unit: '¥', dec: 0.1 },
+
+        // 用户维度
+        { key: 'users',       label: '新增用户',   group: 'user', type: 'number', unit: '人', linked: 'users', hint: '展示页直接读取' },
+        { key: 'activeUsers', label: '活跃用户',   group: 'user', type: 'number', unit: '人' },
+        { key: 'repeatUsers', label: '复购用户',   group: 'user', type: 'number', unit: '人' },
+        { key: 'retention',   label: '次日留存率', group: 'user', type: 'number', unit: '%', dec: 0.1 },
+
+        // 渠道维度（顺序与展示页 channels.items 对应）
+        { key: 'chDirect', label: '直接访问', group: 'channel', type: 'number', unit: '次', linked: 'channel:直接访问' },
+        { key: 'chSearch', label: '搜索引擎', group: 'channel', type: 'number', unit: '次', linked: 'channel:搜索引擎' },
+        { key: 'chSocial', label: '社交媒体', group: 'channel', type: 'number', unit: '次', linked: 'channel:社交媒体' },
+        { key: 'chEmail',  label: '邮件推广', group: 'channel', type: 'number', unit: '次', linked: 'channel:邮件推广' },
+        { key: 'chOther',  label: '其他来源', group: 'channel', type: 'number', unit: '次', linked: 'channel:其他来源' },
+
+        // 体验质量
+        { key: 'complaints',  label: '客诉数',     group: 'quality', type: 'number', unit: '件' },
+        { key: 'goodRate',    label: '好评率',     group: 'quality', type: 'number', unit: '%', dec: 0.1 },
+        { key: 'paySuccess',  label: '支付成功率', group: 'quality', type: 'number', unit: '%', dec: 0.1 },
+
+        // 备注
+        { key: 'note', label: '备注', group: 'base', type: 'text', spanAll: true }
+    ];
+
+    const GROUP_NAME = {};
+    GROUPS.forEach(g => { GROUP_NAME[g.id] = g.name; });
+
+    // 当前维度标签下显示的列：日期固定首列、备注固定末列，中间为所选维度指标
+    function visibleFields(tab) {
+        const dateF = FIELDS.find(f => f.key === 'date');
+        const noteF = FIELDS.find(f => f.key === 'note');
+        let mid;
+        if (tab === 'core') mid = FIELDS.filter(f => f.linked && !String(f.linked).startsWith('channel:'));
+        else if (tab === 'all') mid = FIELDS.filter(f => f.group !== 'base');
+        else mid = FIELDS.filter(f => f.group === tab);
+        return [dateF].concat(mid, [noteF]);
+    }
+
+    // 默认示例行：仅填「今日访问量」演示联动，其它留空则展示页沿用模拟值
+    const DEFAULT_ROWS = [
+        { date: todayStr(), visits: 12847, note: '今日（示例）' }
+    ];
+
+    function todayStr() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }
+
+    // 数据源读写：后续接真实接口时只需替换这两个函数
+    function loadRows() {
+        try {
+            const raw = localStorage.getItem(KEY);
+            if (!raw) return DEFAULT_ROWS.slice();
+            const arr = JSON.parse(raw);
+            return Array.isArray(arr) ? arr : DEFAULT_ROWS.slice();
+        } catch (e) { return DEFAULT_ROWS.slice(); }
+    }
+    function saveRows(rows) {
+        localStorage.setItem(KEY, JSON.stringify(rows));
+    }
+
+    let rows = loadRows();
+    let activeTab = 'core';
+    const body = document.getElementById('tableBody');
+    const head = document.getElementById('tableHead');
+    const tabs = document.getElementById('dimTabs');
+    const dimDesc = document.getElementById('dimDesc');
+    const state = document.getElementById('saveState');
+    const meta = document.getElementById('saveMeta');
+
+    function markSaved() {
+        state.textContent = '✓ 已保存';
+        state.classList.add('saved');
+        meta.textContent = '在线编辑 · 自动保存到本地浏览器（' + nowHM() + '）';
+    }
+    function nowHM() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    }
+
+    // ---------- 渲染维度标签 ----------
+    function renderTabs() {
+        tabs.innerHTML = GROUPS.map(g => {
+            const cnt = g.id === 'all' ? FIELDS.length - 2
+                      : g.id === 'core' ? FIELDS.filter(f => f.linked && !String(f.linked).startsWith('channel:')).length
+                      : FIELDS.filter(f => f.group === g.id).length;
+            return `<button class="dim-tab ${activeTab === g.id ? 'active' : ''}" data-tab="${g.id}">
+                        <span class="dot" style="background:${g.color};"></span>${g.name}
+                        <span class="cnt">${cnt}</span>
+                    </button>`;
+        }).join('');
+        tabs.querySelectorAll('.dim-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeTab = btn.dataset.tab;
+                renderTabs();
+                render();
+            });
+        });
+        const cur = GROUPS.find(g => g.id === activeTab);
+        dimDesc.textContent = cur ? cur.desc : '';
+    }
+
+    // ---------- 渲染表头 ----------
+    function renderHead(cols) {
+        let html = '';
+        if (activeTab === 'all') {
+            // 两行分组表头（与 visibleFields 顺序严格对应：日期 → 各维度 → 备注）
+            const segments = [
+                { label: '基础', color: '#8e8e93', match: f => f.key === 'date' },
+                { label: '流量维度', color: '#0071e3', match: f => f.group === 'traffic' },
+                { label: '交易维度', color: '#34c759', match: f => f.group === 'trade' },
+                { label: '用户维度', color: '#ff9500', match: f => f.group === 'user' },
+                { label: '渠道维度', color: '#af52de', match: f => f.group === 'channel' },
+                { label: '体验质量', color: '#ff3b30', match: f => f.group === 'quality' },
+                { label: '备注', color: '#636366', match: f => f.key === 'note' }
+            ];
+            html += '<tr class="group-row">';
+            segments.forEach(seg => {
+                const n = cols.filter(seg.match).length;
+                if (n > 0) html += `<th colspan="${n}" style="background:${seg.color};">${seg.label}</th>`;
+            });
+            html += '<th style="background:#1d1d1f;"></th></tr>';
+        }
+        html += '<tr>';
+        cols.forEach(f => {
+            const isNum = f.type === 'number';
+            const cls = (isNum ? 'num ' : '') + (f.linked ? 'linked' : '');
+            const unit = f.unit ? ` <span style="color:#a1a1a6;font-weight:400;">(${f.unit})</span>` : '';
+            const tag = f.linked && !String(f.linked).startsWith('channel:')
+                      ? '<span class="link-tag">联动</span>' : '';
+            const hint = f.hint ? `<span class="field-hint">${f.hint}</span>` :'';
+            html += `<th class="${cls}">${f.label}${unit}${tag}${hint}</th>`;
+        });
+        html += '<th></th></tr>';
+        head.innerHTML = html;
+    }
+
+    // ---------- 渲染表体 ----------
+    function render() {
+        const cols = visibleFields(activeTab);
+        renderHead(cols);
+        body.innerHTML = '';
+        if (!rows.length) {
+            body.innerHTML = `<tr class="empty-row"><td colspan="${cols.length + 1}">暂无数据，点击右上角「＋ 新增一行」开始录入</td></tr>`;
+            return;
+        }
+        rows.forEach((r, idx) => {
+            const tr = document.createElement('tr');
+            cols.forEach(f => {
+                const td = document.createElement('td');
+                if (f.type === 'number') td.className = 'num';
+                const input = document.createElement('input');
+                input.className = 'cell-input' +
+                    (f.type === 'date' ? ' date-input' : '') +
+                    (f.key === 'note' ? ' note-input' : '');
+                input.type = f.type;
+                if (f.dec) input.step = String(f.dec);
+                input.placeholder = f.linked ? '联动展示页' : (f.type === 'number' ? '选填' : '');
+                input.value = (r[f.key] === undefined || r[f.key] === null) ? '' : r[f.key];
+                input.dataset.idx = idx;
+                input.dataset.key = f.key;
+                input.addEventListener('input', onEdit);
+                td.appendChild(input);
+                tr.appendChild(td);
+            });
+            const tdOp = document.createElement('td');
+            const del = document.createElement('button');
+            del.className = 'del-btn';
+            del.title = '删除此行';
+            del.textContent = '×';
+            del.addEventListener('click', () => {
+                rows.splice(idx, 1);
+                saveRows(rows);
+                render();
+                markSaved();
+            });
+            tdOp.appendChild(del);
+            tr.appendChild(tdOp);
+            body.appendChild(tr);
+        });
+    }
+
+    // 数字字段清单（用于输入规范化）
+    const NUM_KEYS = {};
+    FIELDS.forEach(f => { if (f.type === 'number') NUM_KEYS[f.key] = true; });
+
+    function onEdit(e) {
+        const inp = e.target;
+        const idx = Number(inp.dataset.idx);
+        const key = inp.dataset.key;
+        if (!rows[idx]) return;
+        let val = inp.value;
+        if (NUM_KEYS[key] && val !== '') {
+            val = Number(val);
+            if (isNaN(val)) val = '';
+        }
+        rows[idx][key] = val;
+        saveRows(rows);
+        markSaved();
+    }
+
+    document.getElementById('addRowBtn').addEventListener('click', () => {
+        const r = { date: todayStr() };
+        rows.push(r);
+        saveRows(rows);
+        render();
+        markSaved();
+        const last = body.querySelector('tr:last-child input');
+        if (last) last.focus();
+    });
+
+    // 初始化：首次打开写入默认示例行，保证展示页有数据可读
+    if (!localStorage.getItem(KEY)) saveRows(rows);
+    renderTabs();
+    render();
+    markSaved();
+})();
+</script>
+</body>
+</html>

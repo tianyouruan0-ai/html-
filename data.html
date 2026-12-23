@@ -229,6 +229,11 @@
         .kpi-delta.up   { color: #1d8042; background: rgba(52, 199, 89, 0.12); }
         .kpi-delta.down { color: #c9302c; background: rgba(255, 59, 48, 0.10); }
         .kpi-note { font-size: 11.5px; color: var(--text-tertiary); }
+        .kpi-src {
+            font-size: 11px; font-weight: 500;
+            color: #0a58a8; background: rgba(0, 113, 227, 0.08);
+            padding: 2px 8px; border-radius: 980px;
+        }
 
         /* 指标切换（趋势图内） */
         .metric-tabs {
@@ -484,6 +489,7 @@
                 <button class="range-tab" data-range="7d">近7天</button>
                 <button class="range-tab" data-range="30d">近30天</button>
             </div>
+            <a class="back-link" href="table.html">数据表格</a>
             <a class="back-link" href="app.html">← 返回工作台</a>
         </div>
     </header>
@@ -496,6 +502,7 @@
             <div class="kpi-foot">
                 <span class="kpi-delta up" id="kpiDeltaVisits">--</span>
                 <span class="kpi-note" id="kpiNoteVisits">较昨日同时段</span>
+                <span class="kpi-src" id="kpiSrcVisits" style="display:none;">来自数据表格</span>
             </div>
         </div>
         <div class="card kpi span-3">
@@ -604,7 +611,7 @@
         <div class="card channel span-6">
             <div class="card-head">
                 <div>
-                    <h2>渠道访问量对比</h2>
+                    <h2>渠道访问量对比 <span class="kpi-src" id="channelSrc" style="display:none;vertical-align:middle;">来自数据表格</span></h2>
                     <div class="chart-desc" id="channelDesc">今日各渠道带来的访问量（次）</div>
                 </div>
                 <button class="sort-btn" id="sortBtn">按访问量排序</button>
@@ -642,6 +649,33 @@
     setUpdateTime();
     setInterval(setUpdateTime, 60000);
 
+    // ---------- 从在线数据表格读取最新一行（本地 localStorage） ----------
+    // 后续接真实接口时，只需把这里替换为 fetch('/api/...') 返回相同结构即可
+    function readTableRow() {
+        try {
+            const raw = localStorage.getItem('wb_dashboard_table');
+            if (!raw) return null;
+            const arr = JSON.parse(raw);
+            if (!Array.isArray(arr) || !arr.length) return null;
+            // 取最后一个填了数值的行（避免新增的空行覆盖联动数据）
+            const NUM = ['visits','sales','users','rate','uv','pageViews','bounce','avgDuration',
+                         'orders','aov','refund','activeUsers','repeatUsers','retention',
+                         'chDirect','chSearch','chSocial','chEmail','chOther','complaints','goodRate','paySuccess'];
+            for (let i = arr.length - 1; i >= 0; i--) {
+                const r = arr[i];
+                if (r && NUM.some(k => r[k] !== '' && r[k] !== undefined && r[k] !== null)) return r;
+            }
+            return arr[arr.length - 1] || null;
+        } catch (e) { return null; }
+    }
+    function tableNum(row, key) {
+        if (!row) return null;
+        const v = row[key];
+        if (v === '' || v === undefined || v === null) return null;
+        const n = Number(v);
+        return isFinite(n) ? n : null;
+    }
+
     // ---------- KPI ----------
     function renderKpi() {
         const r = M.ranges[currentRange];
@@ -649,22 +683,35 @@
         document.getElementById('kpiLabelVisits').textContent = prefix + '访问量';
         document.getElementById('kpiLabelSales').textContent = prefix + '销售额';
 
+        // 仅「今日」口径读取在线数据表格；近7天/近30天沿用模拟数据
+        const row = currentRange === 'today' ? readTableRow() : null;
+        const tableVisits = tableNum(row, 'visits');
+        const tableSales  = tableNum(row, 'sales');
+        const tableUsers  = tableNum(row, 'users');
+        const tableRate   = tableNum(row, 'rate');
+
         const map = [
-            ['kpiVisits', r.kpi.visits.value, fmtInt, 'kpiDeltaVisits', 'kpiNoteVisits'],
-            ['kpiSales',  r.kpi.sales.value,  fmtMoney, 'kpiDeltaSales', 'kpiNoteSales'],
-            ['kpiUsers',  r.kpi.users.value,  fmtInt, 'kpiDeltaUsers', 'kpiNoteUsers']
+            ['kpiVisits', tableVisits !== null ? tableVisits : r.kpi.visits.value, fmtInt,   'kpiDeltaVisits', 'kpiNoteVisits', 'visits', tableVisits],
+            ['kpiSales',  tableSales  !== null ? tableSales  : r.kpi.sales.value,  fmtMoney, 'kpiDeltaSales',  'kpiNoteSales',  'sales',  tableSales],
+            ['kpiUsers',  tableUsers  !== null ? tableUsers  : r.kpi.users.value,  fmtInt,   'kpiDeltaUsers',  'kpiNoteUsers',  'users',  tableUsers]
         ];
-        map.forEach(([valId, val, fmt, deltaId, noteId]) => {
+        map.forEach(([valId, val, fmt, deltaId, noteId, key, fromTable]) => {
             document.getElementById(valId).textContent = fmt(val);
-            const d = r.kpi[valId === 'kpiVisits' ? 'visits' : (valId === 'kpiSales' ? 'sales' : 'users')];
+            const d = r.kpi[key];
             const deltaEl = document.getElementById(deltaId);
             deltaEl.textContent = (d.dir === 'up' ? '▲ ' : '▼ ') + d.delta;
             deltaEl.className = 'kpi-delta ' + d.dir;
             document.getElementById(noteId).textContent = d.note;
+            // 今日访问量来源标记
+            if (valId === 'kpiVisits') {
+                const src = document.getElementById('kpiSrcVisits');
+                if (src) src.style.display = fromTable !== null ? 'inline-block' : 'none';
+            }
         });
 
         const rate = r.kpi.rate;
-        document.getElementById('kpiRate').textContent = rate.value.toFixed(1) + '%';
+        const rateVal = tableRate !== null ? tableRate : rate.value;
+        document.getElementById('kpiRate').textContent = rateVal.toFixed(1) + '%';
         const rateDelta = document.getElementById('kpiDeltaRate');
         rateDelta.textContent = (rate.dir === 'up' ? '▲ ' : '▼ ') + rate.delta;
         rateDelta.className = 'kpi-delta ' + rate.dir;
@@ -673,9 +720,22 @@
     // ---------- 近7天趋势折线图（等距 Y 轴 + 右侧留白 + 空心点/虚线 + tooltip） ----------
     function renderTrend() {
         const t = M.ranges[currentRange].trend;
-        const vals = t[currentMetric];
-        const ticks = t[currentMetric === 'visits' ? 'visitTicks' : 'salesTicks'];
+        const vals = t[currentMetric].slice();
+        let ticks = t[currentMetric === 'visits' ? 'visitTicks' : 'salesTicks'].slice();
         const isMoney = currentMetric === 'sales';
+        // 「今日」口径下，趋势图"今天"点同步读取在线数据表格，保持与 KPI 自洽
+        const row = currentRange === 'today' ? readTableRow() : null;
+        const tv = tableNum(row, 'visits'), ts = tableNum(row, 'sales');
+        if (currentMetric === 'visits' && tv !== null) vals[t.partialIndex] = tv;
+        if (currentMetric === 'sales' && ts !== null) vals[t.partialIndex] = ts;
+        // 若表格值超出默认刻度上限，按原步长等距向上扩展 Y 轴
+        const stepTick = ticks[1] - ticks[0];
+        const dataMax = Math.max.apply(null, vals);
+        if (dataMax > ticks[ticks.length - 1] && stepTick > 0) {
+            ticks = [ticks[0]];
+            for (let v = stepTick; v < dataMax; v += stepTick) ticks.push(v);
+            ticks.push(Math.ceil(dataMax / stepTick) * stepTick);
+        }
         const W = 860, H = 250;
         const PAD_L = 54, PAD_R = 68, PAD_T = 24, PAD_B = 34;  // 右侧留白，避免"今天"标签裁切
         const maxV = ticks[ticks.length - 1];
@@ -856,19 +916,36 @@
             </div>`).join('');
     }
 
-    // ---------- 渠道访问量对比（今日，统一最大宽度基准） ----------
+    // ---------- 渠道访问量对比（今日，统一最大宽度基准；表格渠道维度有值时优先读取） ----------
+    const CHANNEL_FIELD = {
+        '直接访问': 'chDirect', '搜索引擎': 'chSearch', '社交媒体': 'chSocial',
+        '邮件推广': 'chEmail', '其他来源': 'chOther'
+    };
     function renderChannels(animate) {
         const c = M.channels;
-        document.getElementById('channelDesc').textContent =
-            c.period + '各渠道带来的访问量（次） · 合计 ' + fmtInt(c.total);
+        const row = currentRange === 'today' ? readTableRow() : null;
         let items = c.items.slice();
+        let total = c.total;
+        let fromTable = false;
+        if (row && Object.keys(CHANNEL_FIELD).some(name => tableNum(row, CHANNEL_FIELD[name]) !== null)) {
+            items = c.items.map(it => {
+                const tv = tableNum(row, CHANNEL_FIELD[it.name]);
+                return Object.assign({}, it, { value: tv !== null ? tv : it.value });
+            });
+            total = items.reduce((s, it) => s + it.value, 0);
+            fromTable = true;
+        }
+        const src = document.getElementById('channelSrc');
+        if (src) src.style.display = fromTable ? 'inline-block' : 'none';
+        document.getElementById('channelDesc').textContent =
+            c.period + '各渠道带来的访问量（次） · 合计 ' + fmtInt(total);
         if (sortByValue) items.sort((a, b) => b.value - a.value);
-        const maxV = Math.max.apply(null, c.items.map(i => i.value));   // 基准固定，排序不改变条宽
+        const maxV = Math.max.apply(null, items.map(i => i.value));   // 基准固定，排序不改变条宽
         const wrap = document.getElementById('barChart');
 
         wrap.innerHTML = items.map((it, idx) => {
-            const pct = it.value / c.total;
-            const w = (it.value / maxV * 100).toFixed(1);
+            const pct = total > 0 ? it.value / total : 0;
+            const w = (maxV > 0 ? it.value / maxV * 100 : 0).toFixed(1);
             return `<div class="bar-row">
                 <div class="bar-meta">
                     <span class="bar-name"><span class="legend-dot" style="background:${it.color};"></span>${it.name}</span>
@@ -895,6 +972,7 @@
         currentRange = btn.dataset.range;
         renderKpi();
         renderTrend();
+        renderChannels(false);
     });
 
     document.getElementById('metricTabs').addEventListener('click', e => {

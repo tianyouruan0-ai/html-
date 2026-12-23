@@ -1789,6 +1789,20 @@
         .okr-link-btn:hover { opacity: 0.7; }
         .okr-empty-kr { font-size: 12px; color: var(--text-secondary); text-align: center; padding: 14px; }
         .okr-card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+        .okr-bind-tag {
+            font-size: 10px; font-weight: 500; color: #0a58a8;
+            background: rgba(0,113,227,0.09); border-radius: 980px;
+            padding: 1px 7px; margin-left: 6px; white-space: nowrap; vertical-align: middle;
+        }
+        .okr-sync-tip {
+            font-size: 12px; color: var(--text-secondary); line-height: 1.55;
+            background: rgba(0,113,227,0.06); border: 1px solid rgba(0,113,227,0.14);
+            border-radius: 10px; padding: 9px 13px; margin-bottom: 14px;
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        }
+        .okr-sync-tip a { color: #0071e3; text-decoration: none; font-weight: 500; }
+        .okr-sync-tip a:hover { text-decoration: underline; }
+        .okr-src-dot { width: 7px; height: 7px; border-radius: 50%; background: #0071e3; flex-shrink: 0; }
         /* ============ 统一线性图标系统（Phosphor / HeroIcons 风格） ============ */
         .ic {
             width: 18px; height: 18px; display: inline-block; vertical-align: -3px;
@@ -2117,9 +2131,15 @@
             <h1><svg class="ic ic-lg" aria-hidden="true"><use href="#i-target"></use></svg> OKR 目标管理</h1>
             <div class="header-actions"><span id="okrSummary">0 个目标</span></div>
         </header>
-        <p class="mod-intro">目标（Objective）下可添加多个关键结果（KR），进度自动按数值计算，数据保存在本机浏览器。</p>
+        <p class="mod-intro">目标（Objective）下可添加多个关键结果（KR），进度自动按数值计算。绑定在线数据表格的 KR 将随表格数据实时联动。</p>
+        <div class="okr-sync-tip">
+            <span class="okr-src-dot"></span>
+            <span>已接入「在线数据表格」数据源：标注<span class="okr-bind-tag">来自数据表格</span>的 KR 自动读取表格最新一行的对应指标。</span>
+            <a href="table.html" target="_blank" rel="noopener">打开数据表格 →</a>
+        </div>
         <div class="mod-toolbar">
             <button class="mod-primary-btn" id="okrCreateBtn">+ 新建目标</button>
+            <button class="mod-mini-btn" id="okrSyncTableBtn" style="margin-left:0;">同步在线表格</button>
             <input type="text" class="mod-search" id="okrSearch" placeholder="搜索目标...">
             <span class="mod-stat" id="okrStat"></span>
         </div>
@@ -3236,15 +3256,63 @@
         // 4.7 OKR 目标管理（目标 + KR 指标表格）
         // ==========================================
         const OKR_STORE = 'wb_okrs';
+        const TABLE_STORE = 'wb_dashboard_table';   // 与 table.html / data.html 共用数据源
         let okrKeyword = '';
+
+        // 可绑定的在线数据表格字段（与 table.html 的 FIELDS 对齐）
+        const OKR_TABLE_FIELDS = [
+            { key: 'visits',      label: '今日访问量',  unit: '次', target: 20000 },
+            { key: 'sales',       label: '今日销售额',  unit: '¥',  target: 100000 },
+            { key: 'users',       label: '新增用户',    unit: '人', target: 1500 },
+            { key: 'rate',        label: '支付转化率',  unit: '%',  target: 5 },
+            { key: 'uv',          label: '独立访客 UV', unit: '人', target: 14000 },
+            { key: 'orders',      label: '订单数',      unit: '单', target: 600 },
+            { key: 'aov',         label: '客单价',      unit: '¥',  target: 150 },
+            { key: 'activeUsers', label: '活跃用户',    unit: '人', target: 6000 },
+            { key: 'retention',   label: '次日留存率',  unit: '%',  target: 45 },
+            { key: 'chDirect',    label: '直接访问',    unit: '次', target: 6000 },
+            { key: 'chSearch',    label: '搜索引擎',    unit: '次', target: 5000 },
+            { key: 'chSocial',    label: '社交媒体',    unit: '次', target: 3000 }
+        ];
+        const OKR_FIELD_MAP = {};
+        OKR_TABLE_FIELDS.forEach(f => { OKR_FIELD_MAP[f.key] = f; });
+        const OKR_NUM_KEYS = OKR_TABLE_FIELDS.map(f => f.key);
 
         function currentQuarter() {
             const d = new Date();
             return d.getFullYear() + 'Q' + (Math.floor(d.getMonth() / 3) + 1);
         }
+
+        // 数据源读取：取在线数据表格最后一个填有数值的行（与 data.html 一致）
+        // 后续接真实接口时，只需把这里替换为 fetch('/api/...') 返回相同结构即可
+        function readDashboardRow() {
+            try {
+                const raw = localStorage.getItem(TABLE_STORE);
+                if (!raw) return null;
+                const arr = JSON.parse(raw);
+                if (!Array.isArray(arr) || !arr.length) return null;
+                for (let i = arr.length - 1; i >= 0; i--) {
+                    const r = arr[i];
+                    if (r && OKR_NUM_KEYS.some(k => r[k] !== '' && r[k] !== undefined && r[k] !== null)) return r;
+                }
+                return arr[arr.length - 1] || null;
+            } catch (e) { return null; }
+        }
+        // KR 当前值：绑定表格字段时自动读取表格值，否则用手动值
+        function krCurrent(kr) {
+            if (kr.bind && OKR_FIELD_MAP[kr.bind]) {
+                const row = readDashboardRow();
+                if (row) {
+                    const v = row[kr.bind];
+                    if (v !== '' && v !== undefined && v !== null && isFinite(Number(v))) return Number(v);
+                }
+                return 0;
+            }
+            return Number(kr.current) || 0;
+        }
         function krPct(kr) {
             const t = Number(kr.target) || 0;
-            const c = Number(kr.current) || 0;
+            const c = krCurrent(kr);
             if (t <= 0) return 0;
             return Math.max(0, Math.min(100, Math.round(c / t * 100)));
         }
@@ -3254,6 +3322,41 @@
             let sum = 0;
             krs.forEach(k => { sum += krPct(k); });
             return Math.round(sum / krs.length);
+        }
+        // 生成/刷新「在线数据表格」联动目标
+        function syncOkrFromTable() {
+            const row = readDashboardRow();
+            let list = loadStore(OKR_STORE);
+            let obj = list.find(o => o.tableSynced);
+            const fields = OKR_TABLE_FIELDS.slice(0, 5); // 核心 5 项
+            if (!obj) {
+                obj = {
+                    id: Date.now(),
+                    title: '今日运营指标达成',
+                    cycle: currentQuarter() + ' · 今日',
+                    owner: '在线数据表格',
+                    tableSynced: true,
+                    krs: fields.map(f => ({ id: Date.now() + Math.floor(Math.random() * 1e5), bind: f.key, target: f.target, unit: f.unit, title: f.label + '达到 ' + f.target + ' ' + f.unit })),
+                    createdAt: new Date().toISOString()
+                };
+                list.unshift(obj);
+            } else {
+                obj.krs.forEach(k => {
+                    const f = OKR_FIELD_MAP[k.bind];
+                    if (f) { k.target = k.target || f.target; k.unit = k.unit || f.unit; }
+                });
+            }
+            const before = okrPct(obj);
+            saveStore(OKR_STORE, list);
+            renderOkrs();
+            const after = okrPct(obj);
+            if (before < 100 && after >= 100 && typeof pushMessage === 'function') {
+                pushMessage('system', '目标达成', `目标「${obj.title}」的所有关键结果均已达标！`, null);
+                renderMsgBadge();
+                showToast('目标达成！已同步到消息中心');
+            } else {
+                showToast(row ? '已按数据表格最新数据同步 OKR' : '已创建联动目标，请在数据表格中录入数据');
+            }
         }
 
         function renderOkrs() {
@@ -3283,13 +3386,15 @@
                 } else {
                     krs.forEach(k => {
                         const kp = krPct(k);
+                        const bound = !!(k.bind && OKR_FIELD_MAP[k.bind]);
+                        const tag = bound ? '<span class="okr-bind-tag">来自数据表格</span>' : '';
                         rows += '<tr>'
-                            + `<td class="okr-kr-name">${escapeHtml(k.title)}</td>`
-                            + `<td class="okr-kr-num">${k.current}</td>`
+                            + `<td class="okr-kr-name">${escapeHtml(k.title)}${tag}</td>`
+                            + `<td class="okr-kr-num">${krCurrent(k)}</td>`
                             + `<td class="okr-kr-num">${k.target} ${escapeHtml(k.unit || '')}</td>`
                             + `<td><span class="okr-kr-track"><span class="okr-kr-fill${kp >= 100 ? ' done' : ''}" style="width:${kp}%"></span></span> <span class="okr-kr-num">${kp}%</span></td>`
                             + `<td class="okr-kr-ops">`
-                            + `<button class="okr-link-btn" data-act="kr-update" data-id="${k.id}" data-oid="${o.id}">更新</button>`
+                            + (bound ? '' : `<button class="okr-link-btn" data-act="kr-update" data-id="${k.id}" data-oid="${o.id}">更新</button>`)
                             + `<button class="okr-link-btn" data-act="kr-edit" data-id="${k.id}" data-oid="${o.id}">编辑</button>`
                             + `<button class="okr-link-btn danger" data-act="kr-del" data-id="${k.id}" data-oid="${o.id}">删除</button>`
                             + '</td></tr>';
@@ -3308,6 +3413,7 @@
                     + `<table class="okr-table"><thead><tr><th>关键结果</th><th>当前值</th><th>目标值</th><th>完成度</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table>`
                     + '<div class="okr-card-actions">'
                     + `<button class="mod-open-btn" data-act="kr-add" data-oid="${o.id}">+ 添加 KR</button>`
+                    + `<button class="mod-mini-btn" data-act="kr-add-table" data-oid="${o.id}" style="margin-left:0;">+ 从数据表格添加 KR</button>`
                     + `<button class="mod-mini-btn" data-act="obj-rename" data-oid="${o.id}" style="margin-left:0;">重命名</button>`
                     + `<button class="mod-mini-btn" data-act="obj-del" data-oid="${o.id}" style="margin-left:0;color:#f54a45;">删除目标</button>`
                     + '</div>';
@@ -3348,7 +3454,23 @@
             }
 
             obj.krs = obj.krs || [];
-            if (act === 'kr-add') {
+            if (act === 'kr-add-table') {
+                const opts = OKR_TABLE_FIELDS.map((f, i) => (i + 1) + '. ' + f.label + '(' + f.unit + ')').join('\n');
+                const pick = prompt('选择要绑定的在线数据表格字段（输入序号 1-' + OKR_TABLE_FIELDS.length + '）：\n' + opts, '1');
+                if (pick === null) return;
+                const idx = Number(pick) - 1;
+                const f = OKR_TABLE_FIELDS[idx];
+                if (!f) { showToast('无效序号'); return; }
+                const tv = prompt(f.label + ' 的目标值（当前 ' + krCurrent({ bind: f.key, target: f.target }) + ' ' + f.unit + '）：', String(f.target));
+                if (tv === null || !(Number(tv) > 0)) { showToast('目标值需为正数'); return; }
+                obj.krs.push({
+                    id: Date.now() + Math.floor(Math.random() * 1000),
+                    bind: f.key, title: f.label + '达到 ' + Number(tv) + ' ' + f.unit,
+                    target: Number(tv), current: 0, unit: f.unit
+                });
+                saveStore(OKR_STORE, list);
+                showToast('已绑定数据表格字段「' + f.label + '」，将随表格数据自动联动');
+            } else if (act === 'kr-add') {
                 const kt = prompt('关键结果描述：', '如：月活跃用户达到 10 万');
                 if (kt === null || !kt.trim()) return;
                 const tv = prompt('目标值（数字）：', '100');
@@ -3420,10 +3542,23 @@
         }
 
         document.getElementById('okrCreateBtn')?.addEventListener('click', createOkr);
+        document.getElementById('okrSyncTableBtn')?.addEventListener('click', syncOkrFromTable);
         document.getElementById('okrSearch')?.addEventListener('input', e => {
             okrKeyword = e.target.value.trim();
             renderOkrs();
         });
+        // 同一浏览器其他标签页修改在线数据表格时，OKR 视图自动联动刷新
+        window.addEventListener('storage', e => {
+            if (e.key === TABLE_STORE) {
+                const okrView = document.getElementById('okrView');
+                if (okrView && okrView.style.display !== 'none') renderOkrs();
+            }
+        });
+        // 首次进入 OKR 视图时，若表格已有数据但尚无联动目标，自动创建一个便于体验
+        // （不强制：仅在完全没有任何 OKR 目标时自动建立联动示例）
+        if (loadStore(OKR_STORE).length === 0 && readDashboardRow()) {
+            syncOkrFromTable();
+        }
 
         // ==========================================
         // 5. 备忘录逻辑 (使用 localStorage 持久化)
@@ -3482,6 +3617,7 @@
         // ==========================================
         const appsData = [
             { id: 24, name: '数据展示', icon: 'chart-bar', color: '#e8f1fd', textColor: '#0071e3', category: '常用', url: 'data.html' },
+            { id: 25, name: '数据表格', icon: 'clipboard', color: '#e6f9f0', textColor: '#1d8042', category: '常用', url: 'table.html' },
             { id: 1, name: 'ProcessOn', icon: 'chart-bar', color: '#e6f7ff', textColor: '#1e6fff', category: '常用', url: 'processon.html' },
             { id: 2, name: 'PingCode', icon: 'rocket', color: '#f0f5ff', textColor: '#2f54eb', category: '常用', url: '#' },
             { id: 3, name: '用友会计', icon: 'briefcase', color: '#e6fffb', textColor: '#00b96b', category: '常用', url: '#' },
