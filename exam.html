@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考试中心 · 跨网站上传试卷</title>
+<style>
+:root{
+  --font-apple:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --text-primary:#1d1d1f; --text-secondary:#86868b; --text-tertiary:#a1a1a6;
+  --accent-blue:#0071e3; --bg-page:#f5f5f7; --card-border:#e8e8ed;
+  --c-ok:#34c759; --c-warn:#ff9500; --c-err:#f54a45; --c-purple:#722ed1;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{font-family:var(--font-apple);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{background:var(--bg-page);color:var(--text-primary);font-size:14px;line-height:1.45;letter-spacing:-0.01em;min-height:100vh;padding:24px 30px 48px}
+.page{max-width:1320px;margin:0 auto}
+.page-header{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.header-left h1{font-size:27px;font-weight:700;letter-spacing:-0.02em;display:flex;align-items:center;gap:10px}
+.header-left h1 .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#2f54eb,#0071e3);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+.header-meta{margin-top:6px;font-size:12.5px;color:var(--text-secondary)}
+.header-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:13px;font-weight:500;padding:8px 15px;border-radius:980px;cursor:pointer;border:1px solid transparent;text-decoration:none;transition:all .2s}
+.btn-primary{background:var(--accent-blue);color:#fff}
+.btn-primary:hover{background:#0077ed;box-shadow:0 5px 14px rgba(0,113,227,.3)}
+.btn-ghost{background:transparent;color:var(--text-secondary);border-color:var(--card-border)}
+.btn-ghost:hover{color:var(--text-primary);border-color:#d2d2d7;background:#fff}
+.btn-purple{background:#f9f0ff;color:#722ed1;border-color:#efdbff}
+.btn-danger{background:#fff1f0;color:#f54a45;border-color:#ffccc7}
+.btn-sm{padding:5px 11px;font-size:12px}
+.card{background:#fff;border:1px solid var(--card-border);border-radius:16px;padding:20px 22px;animation:fadeUp .4s ease backwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.notice{background:rgba(0,113,227,.06);border:1px solid rgba(0,113,227,.14);color:#0a58a8;border-radius:12px;padding:11px 15px;font-size:12.5px;margin-bottom:16px;line-height:1.55;display:flex;gap:9px;align-items:flex-start}
+.notice b{color:#074b91}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat-card{background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:14px 16px}
+.stat-label{font-size:12px;color:var(--text-secondary)}
+.stat-value{font-size:26px;font-weight:700;letter-spacing:-.03em;margin-top:4px}
+.stat-sub{font-size:11px;color:var(--text-tertiary);margin-top:3px}
+
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{font-family:inherit;font-size:13px;font-weight:500;padding:8px 16px;border-radius:980px;border:1px solid var(--card-border);background:#fff;color:var(--text-secondary);cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:6px}
+.tab:hover{border-color:#d2d2d7;color:var(--text-primary)}
+.tab.active{background:var(--text-primary);border-color:var(--text-primary);color:#fff}
+.tab .cnt{font-size:11px;opacity:.7}
+
+/* 试卷库 */
+.paper-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.paper-card{border:1px solid var(--card-border);border-radius:14px;padding:16px 18px;transition:all .2s;display:flex;flex-direction:column}
+.paper-card:hover{box-shadow:0 8px 22px rgba(0,0,0,.06);transform:translateY(-2px)}
+.paper-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.subject-tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;background:#e8f1fd;color:#0071e3}
+.paper-title{font-size:16px;font-weight:700;line-height:1.35;margin-bottom:6px}
+.paper-desc{font-size:12px;color:var(--text-secondary);margin-bottom:12px;flex:1}
+.paper-meta{display:flex;gap:12px;font-size:11.5px;color:var(--text-tertiary);margin-bottom:13px;flex-wrap:wrap}
+.paper-actions{display:flex;gap:5px;flex-wrap:wrap}
+.paper-actions .btn-sm{padding:5px 9px;font-size:11.5px}
+.empty{text-align:center;padding:40px 16px;color:var(--text-tertiary);font-size:13.5px}
+
+/* 跨网站上传 */
+.upload-tabs{display:flex;gap:6px;border-bottom:1px solid var(--card-border);margin-bottom:16px;flex-wrap:wrap}
+.upload-tab{font-family:inherit;font-size:13px;font-weight:500;padding:9px 15px;border:none;background:none;color:var(--text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.upload-tab.active{color:var(--accent-blue);border-bottom-color:var(--accent-blue)}
+.form-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.form-field label{font-size:12.5px;font-weight:600;color:var(--text-secondary)}
+.form-field input,.form-field select,.form-field textarea{font-family:inherit;font-size:13px;padding:10px 12px;border:1px solid var(--card-border);border-radius:10px;outline:none;color:var(--text-primary);background:#fff;width:100%}
+.form-field input:focus,.form-field textarea:focus{border-color:var(--accent-blue);box-shadow:0 0 0 3px rgba(0,113,227,.12)}
+.form-field textarea{resize:vertical;min-height:120px;line-height:1.6}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.dropzone{border:2px dashed #d2d2d7;border-radius:14px;padding:32px 20px;text-align:center;cursor:pointer;transition:all .2s;background:#fafafc}
+.dropzone:hover,.dropzone.drag{border-color:var(--accent-blue);background:rgba(0,113,227,.04)}
+.dropzone .big{font-size:34px;margin-bottom:8px}
+.dropzone .t{font-size:14px;font-weight:600;margin-bottom:4px}
+.dropzone .s{font-size:12px;color:var(--text-secondary)}
+.hint{font-size:12px;color:var(--text-secondary);background:#f7f7f9;border-radius:10px;padding:11px 13px;line-height:1.6;margin-bottom:14px}
+.hint code{background:#ebebef;padding:1px 5px;border-radius:4px;font-size:11.5px}
+.result-box{margin-top:14px;padding:12px 15px;border-radius:10px;font-size:12.5px;display:none;line-height:1.6}
+.result-box.ok{display:block;background:#e8f9ee;color:#1d8042;border:1px solid #b7ebc6}
+.result-box.err{display:block;background:#fff1f0;color:#cf1322;border:1px solid #ffccc7}
+.channel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.channel{border:1px solid var(--card-border);border-radius:12px;padding:13px 15px;background:#fafafc}
+.channel .ch-t{font-size:13px;font-weight:700;margin-bottom:4px}
+.channel .ch-d{font-size:11.5px;color:var(--text-secondary);line-height:1.5}
+
+/* 考试作答 */
+.exam-q{border:1px solid var(--card-border);border-radius:12px;padding:15px 17px;margin-bottom:12px}
+.exam-q .q-head{display:flex;gap:8px;align-items:flex-start;margin-bottom:11px}
+.q-num{font-size:12px;font-weight:700;color:#fff;background:var(--accent-blue);border-radius:6px;padding:2px 8px;flex:0 0 auto}
+.q-type{font-size:11px;color:var(--text-secondary);background:#f5f5f7;border-radius:6px;padding:2px 7px;flex:0 0 auto}
+.q-text{font-size:14px;font-weight:600;line-height:1.5;flex:1}
+.q-score{font-size:11.5px;color:var(--text-tertiary);flex:0 0 auto}
+.q-opts{display:flex;flex-direction:column;gap:7px;margin-left:2px}
+.q-opt{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid var(--card-border);border-radius:9px;cursor:pointer;font-size:13px;transition:all .15s}
+.q-opt:hover{border-color:#b3d6ff;background:#f7fbff}
+.q-opt.checked{border-color:var(--accent-blue);background:rgba(0,113,227,.07);font-weight:600}
+.q-opt input{accent-color:var(--accent-blue)}
+.q-answer-input{width:100%;font-family:inherit;font-size:13px;padding:9px 11px;border:1px solid var(--card-border);border-radius:9px;outline:none}
+.q-answer-input:focus{border-color:var(--accent-blue)}
+.score-banner{border-radius:14px;padding:22px;text-align:center;margin-bottom:16px;background:linear-gradient(135deg,#e8f1fd,#f0f5ff)}
+.score-banner .big{font-size:42px;font-weight:800;color:var(--accent-blue);letter-spacing:-.03em}
+.score-banner .sub{font-size:13px;color:var(--text-secondary);margin-top:4px}
+.review-item{border:1px solid var(--card-border);border-radius:11px;padding:12px 14px;margin-bottom:10px}
+.review-item.right{border-left:4px solid var(--c-ok)}
+.review-item.wrong{border-left:4px solid var(--c-err)}
+.review-item.manual{border-left:4px solid var(--c-warn)}
+
+/* 记录表 */
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{text-align:left;font-size:11.5px;font-weight:600;color:var(--text-secondary);padding:10px;border-bottom:1px solid var(--card-border);white-space:nowrap}
+.data-table td{padding:10px;border-bottom:1px solid #f0f0f2}
+.data-table tr:hover td{background:#fafafc}
+
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.36);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:18px;padding:24px 26px;width:100%;max-width:640px;max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.modal h3{font-size:19px;font-weight:700;margin-bottom:4px}
+.modal .sub{font-size:12.5px;color:var(--text-secondary);margin-bottom:18px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.q-edit{border:1px solid var(--card-border);border-radius:11px;padding:12px 14px;margin-bottom:10px;background:#fafafc}
+.q-edit-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:12px;font-weight:600;color:var(--text-secondary)}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:#1d1d1f;color:#fff;padding:10px 20px;border-radius:980px;font-size:13px;opacity:0;pointer-events:none;transition:all .28s;z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:980px){.stat-row{grid-template-columns:repeat(2,1fr)}.channel-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="page-header">
+    <div class="header-left">
+      <h1><span class="logo">考</span>考试中心</h1>
+      <div class="header-meta">试卷库 · 跨网站上传试卷 · 在线作答与自动判分　|　数据保存在本机浏览器</div>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-purple" id="goUploadBtn">跨网站上传试卷</button>
+      <button class="btn btn-primary" id="newPaperBtn">+ 新建试卷</button>
+      <a class="btn btn-ghost" href="app.html">← 返回工作台</a>
+    </div>
+  </div>
+
+  <div class="notice"><span>ℹ️</span><span><b>跨网站上传试卷</b>支持 4 种渠道：① 粘贴外部网址抓取 ② 粘贴任意网站复制的试卷文本智能解析 ③ 上传本地文件（JSON/CSV/TXT/MD）④ 导入/导出分享码与链接，可把试卷跨站转移到其他网站或设备。离线可用，不依赖后端。</span></div>
+
+  <div class="stat-row" id="statRow"></div>
+
+  <div class="tabs" id="mainTabs">
+    <button class="tab active" data-tab="papers">试卷库 <span class="cnt" id="cntPapers"></span></button>
+    <button class="tab" data-tab="upload">跨网站上传试卷</button>
+    <button class="tab" data-tab="records">考试记录 <span class="cnt" id="cntRecords"></span></button>
+  </div>
+
+  <!-- 试卷库 -->
+  <div class="card" id="papersWrap">
+    <div class="paper-grid" id="paperGrid"></div>
+  </div>
+
+  <!-- 跨网站上传试卷 -->
+  <div class="card hidden" id="uploadWrap">
+    <div class="channel-grid">
+      <div class="channel"><div class="ch-t">① 外部网址抓取</div><div class="ch-d">粘贴任意网站的试卷页面/JSON 链接，尝试跨域读取；受限时可一键打开或用文本解析兜底</div></div>
+      <div class="channel"><div class="ch-t">② 跨站文本解析</div><div class="ch-d">从问卷星、考试宝、网页等复制试卷文本，自动识别题干、选项与答案生成试卷</div></div>
+      <div class="channel"><div class="ch-t">③ 本地文件 / 分享码</div><div class="ch-d">上传 JSON/CSV/TXT/MD 文件，或粘贴其他站点导出的分享码，导入完整试卷</div></div>
+    </div>
+    <div class="upload-tabs" id="uploadTabs">
+      <button class="upload-tab active" data-ut="url">外部网址导入</button>
+      <button class="upload-tab" data-ut="text">粘贴文本解析</button>
+      <button class="upload-tab" data-ut="file">上传文件</button>
+      <button class="upload-tab" data-ut="code">导入分享码 / 链接</button>
+    </div>
+
+    <!-- 网址 -->
+    <div id="ut-url">
+      <div class="hint">粘贴公开可访问的试卷链接（如 <code>https://.../paper.json</code> 或网页地址）。浏览器同源策略可能拦截跨域读取：若抓取失败，点「打开网址」查看原文后复制内容，改用「粘贴文本解析」，或让对方导出分享码给你。</div>
+      <div class="form-field"><label>试卷来源网址</label><input id="urlInput" placeholder="https://example.com/exam-paper.json"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="fetchUrlBtn">抓取并解析</button>
+        <button class="btn btn-ghost" id="openUrlBtn">打开网址 ↗</button>
+      </div>
+      <div class="result-box" id="urlResult"></div>
+    </div>
+
+    <!-- 文本 -->
+    <div id="ut-text" class="hidden">
+      <div class="hint">支持常见格式：<code>1. 题干？</code> + <code>A. 选项</code> … + <code>答案：B</code>；判断用 <code>正确/错误</code>；多选用 <code>答案：AB</code>；填空/简答省略选项即可。系统会自动切题并计分。</div>
+      <div class="form-grid">
+        <div class="form-field"><label>试卷标题</label><input id="txtTitle" placeholder="如：前端基础测试"></div>
+        <div class="form-field"><label>科目 / 分类</label><input id="txtSubject" placeholder="如：技术考核"></div>
+      </div>
+      <div class="form-field"><label>粘贴试卷内容（来自任意网站）</label><textarea id="txtContent" placeholder="1. 以下哪个是 HTML 标签？&#10;A. <div>&#10;B. <foo>&#10;C. <bar>&#10;D. <baz>&#10;答案：A&#10;&#10;2. JavaScript 是强类型语言。&#10;A. 正确&#10;B. 错误&#10;答案：B"></textarea></div>
+      <button class="btn btn-primary" id="parseTextBtn">解析并导入试卷</button>
+      <div class="result-box" id="textResult"></div>
+    </div>
+
+    <!-- 文件 -->
+    <div id="ut-file" class="hidden">
+      <div class="hint">支持 <code>.json</code>（结构化试卷 / 分享码）、<code>.csv</code>（每题一行）、<code>.txt / .md</code>（按文本智能解析）。也可直接把文件拖到下方区域。</div>
+      <div class="dropzone" id="dropzone">
+        <div class="big">📥</div>
+        <div class="t">点击选择文件，或将文件拖拽至此</div>
+        <div class="s">JSON / CSV / TXT / MD</div>
+      </div>
+      <input type="file" id="paperFile" accept=".json,.csv,.txt,.md" class="hidden">
+      <div class="result-box" id="fileResult"></div>
+    </div>
+
+    <!-- 分享码 -->
+    <div id="ut-code" class="hidden">
+      <div class="hint">把其他网站/设备导出的<b>分享码</b>或带 <code>#paper=</code> 的分享链接粘贴进来，即可还原整份试卷；在本页试卷卡片点「导出分享码」可反向上传到别的网站。</div>
+      <div class="form-field"><label>分享码 / 分享链接</label><textarea id="codeInput" placeholder="粘贴 PAPER1:... 分享码，或 https://.../exam.html#paper=..."></textarea></div>
+      <button class="btn btn-primary" id="importCodeBtn">导入试卷</button>
+      <div class="result-box" id="codeResult"></div>
+    </div>
+  </div>
+
+  <!-- 考试记录 -->
+  <div class="card hidden" id="recordsWrap">
+    <div id="recordsBody"></div>
+  </div>
+</div>
+
+<!-- 试卷编辑弹窗 -->
+<div class="mask" id="paperMask">
+  <div class="modal">
+    <h3 id="paperModalTitle">新建试卷</h3>
+    <div class="sub">先填写试卷信息并保存，再逐题添加题目</div>
+    <div class="form-grid">
+      <div class="form-field"><label>试卷标题 *</label><input id="pTitle" placeholder="如：2026 前端基础测评"></div>
+      <div class="form-field"><label>科目 / 分类</label><input id="pSubject" placeholder="如：技术考核"></div>
+      <div class="form-field"><label>考试时长（分钟）</label><input id="pDuration" type="number" min="1" value="30"></div>
+      <div class="form-field"><label>简介</label><input id="pDesc" placeholder="考试说明"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="paperCancel">取消</button>
+      <button class="btn btn-primary" id="paperSave">保存试卷</button>
+    </div>
+  </div>
+</div>
+
+<!-- 题目管理弹窗 -->
+<div class="mask" id="qMask">
+  <div class="modal">
+    <h3 id="qModalTitle">题目管理</h3>
+    <div class="sub" id="qModalSub"></div>
+    <div id="qList"></div>
+    <div style="border-top:1px solid var(--card-border);padding-top:14px;margin-top:14px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px">+ 添加题目</div>
+      <div class="form-grid">
+        <div class="form-field"><label>题型</label><select id="nqType"><option value="single">单选题</option><option value="multi">多选题</option><option value="judge">判断题</option><option value="blank">填空题</option><option value="short">简答题</option></select></div>
+        <div class="form-field"><label>分值</label><input id="nqScore" type="number" min="1" value="10"></div>
+      </div>
+      <div class="form-field"><label>题干 *</label><textarea id="nqText" style="min-height:60px" placeholder="输入题目内容"></textarea></div>
+      <div class="form-field" id="optsField"><label>选项（每行一个，如 A. xxx）</label><textarea id="nqOpts" style="min-height:80px" placeholder="A. 选项一&#10;B. 选项二&#10;C. 选项三&#10;D. 选项四"></textarea></div>
+      <div class="form-field"><label>参考答案（单选填 A；多选填 AB；判断填 正确/错误；填空/简答填要点）</label><input id="nqAnswer" placeholder="如：A 或 AB 或 正确"></div>
+      <button class="btn btn-primary btn-sm" id="addQBtn">添加此题</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="qClose">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 作答弹窗 -->
+<div class="mask" id="takeMask">
+  <div class="modal" style="max-width:760px">
+    <h3 id="takeTitle"></h3>
+    <div class="sub" id="takeSub"></div>
+    <div id="takeBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="takeCancel">退出</button>
+      <button class="btn btn-primary" id="submitExamBtn">交卷并判分</button>
+    </div>
+  </div>
+</div>
+
+<!-- 判分结果弹窗 -->
+<div class="mask" id="resultMask">
+  <div class="modal" style="max-width:760px">
+    <div class="score-banner" id="scoreBanner"></div>
+    <div id="reviewBody"></div>
+    <div class="modal-actions"><button class="btn btn-primary" id="resultClose">完成</button></div>
+  </div>
+</div>
+
+<!-- 分享码弹窗 -->
+<div class="mask" id="shareMask">
+  <div class="modal" style="max-width:620px">
+    <h3>导出跨站分享码</h3>
+    <div class="sub">把下面的分享码或链接贴到其他网站/发给他人，对方在「跨网站上传试卷 → 导入分享码」即可还原整份试卷</div>
+    <div class="form-field"><label>分享链接（含数据，可直接跨站打开）</label><textarea id="shareUrl" style="min-height:66px" readonly></textarea></div>
+    <div class="form-field"><label>分享码（纯文本，便于粘贴传递）</label><textarea id="shareCode" style="min-height:110px" readonly></textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="copyCodeBtn">复制分享码</button>
+      <button class="btn btn-ghost" id="copyUrlBtn">复制分享链接</button>
+      <button class="btn btn-ghost" id="dlJsonBtn">下载 JSON 文件</button>
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" id="shareClose">关闭</button></div>
+  </div>
+</div>
+
+<input type="file" id="importFile" accept=".json" class="hidden">
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== 数据源替换点 =====================
+   当前使用 localStorage（EXAMS_KEY / RECORDS_KEY）；
+   若要真正跨网站同步，可替换 loadPapers / savePapers 为后端 API，字段结构保持不变
+   ====================================================== */
+const EXAMS_KEY='wb_exam_papers', RECORDS_KEY='wb_exam_records';
+const TYPES={single:'单选题',multi:'多选题',judge:'判断题',blank:'填空题',short:'简答题'};
+
+function loadPapers(){
+  let arr=[];
+  try{ arr=JSON.parse(localStorage.getItem(EXAMS_KEY)||'null')||[]; }catch(e){}
+  if(!arr.length && localStorage.getItem(EXAMS_KEY)===null){
+    arr=[{
+      id:'ex1', title:'前端开发基础测评', subject:'技术考核', duration:30, desc:'HTML/CSS/JS 基础概念',
+      questions:[
+        {id:'q1',type:'single',text:'以下哪个是合法的 HTML 标签？',opts:['<div>','<foo>','<bar>','<baz>'],answer:'A',score:20},
+        {id:'q2',type:'single',text:'CSS 中用于设置元素圆角的属性是？',opts:['border-radius','border-color','box-shadow','border-style'],answer:'A',score:20},
+        {id:'q3',type:'judge',text:'JavaScript 是一种强类型静态语言。',opts:['正确','错误'],answer:'错误',score:20},
+        {id:'q4',type:'multi',text:'以下哪些属于 JavaScript 原始数据类型？',opts:['String','Number','Object','Boolean'],answer:'ABD',score:20},
+        {id:'q5',type:'blank',text:'用于声明常量的关键字是 ______。',opts:[],answer:'const',score:20}
+      ]
+    }];
+  }
+  return arr;
+}
+function savePapers(){localStorage.setItem(EXAMS_KEY,JSON.stringify(papers));}
+function loadRecords(){try{return JSON.parse(localStorage.getItem(RECORDS_KEY)||'[]')||[];}catch(e){return [];}}
+function saveRecords(){localStorage.setItem(RECORDS_KEY,JSON.stringify(records));}
+
+let papers=loadPapers(), records=loadRecords();
+let curTab='papers', editingPaperId=null, managePaperId=null, takePaperId=null;
+
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2000);}
+function totalScore(p){return (p.questions||[]).reduce((a,q)=>a+(Number(q.score)||0),0);}
+function fmtTime(ts){const d=new Date(ts);return d.toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});}
+
+function renderStats(){
+  const qCount=papers.reduce((a,p)=>a+(p.questions||[]).length,0);
+  const avg=records.length?Math.round(records.reduce((a,r)=>a+r.score,0)/records.length):0;
+  const cards=[
+    ['试卷总数',papers.length,'份试卷', '#0071e3'],
+    ['题目总数',qCount,'道题目','#722ed1'],
+    ['考试次数',records.length,'次作答','#ff9500'],
+    ['平均得分',avg+' 分','最近记录均值','#34c759']
+  ];
+  $('statRow').innerHTML=cards.map(([l,v,s,c])=>`<div class="stat-card"><div class="stat-label">${l}</div><div class="stat-value" style="color:${c}">${v}</div><div class="stat-sub">${s}</div></div>`).join('');
+  $('cntPapers').textContent=papers.length;
+  $('cntRecords').textContent=records.length;
+}
+
+function setTab(t){
+  curTab=t;
+  document.querySelectorAll('#mainTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  $('papersWrap').classList.toggle('hidden',t!=='papers');
+  $('uploadWrap').classList.toggle('hidden',t!=='upload');
+  $('recordsWrap').classList.toggle('hidden',t!=='records');
+  if(t==='records')renderRecords();
+}
+function setUploadTab(ut){
+  document.querySelectorAll('#uploadTabs .upload-tab').forEach(b=>b.classList.toggle('active',b.dataset.ut===ut));
+  ['url','text','file','code'].forEach(k=>$('ut-'+k).classList.toggle('hidden',k!==ut));
+}
+
+/* ---------- 试卷库 ---------- */
+function renderPapers(){
+  if(!papers.length){$('paperGrid').innerHTML='<div class="empty">暂无试卷，点右上角「新建试卷」或用「跨网站上传试卷」导入</div>';return;}
+  $('paperGrid').innerHTML=papers.map(p=>`<div class="paper-card">
+    <div class="paper-top"><span class="subject-tag">${esc(p.subject||'未分类')}</span><span style="font-size:11px;color:var(--text-tertiary);margin-left:auto">${esc(p.id)}</span></div>
+    <div class="paper-title">${esc(p.title)}</div>
+    <div class="paper-desc">${esc(p.desc||'暂无简介')}</div>
+    <div class="paper-meta"><span>${(p.questions||[]).length} 题</span><span>${totalScore(p)} 分</span><span>${p.duration||30} 分钟</span></div>
+    <div class="paper-actions">
+      <button class="btn btn-primary btn-sm" data-act="take" data-id="${p.id}">开始考试</button>
+      <button class="btn btn-ghost btn-sm" data-act="editq" data-id="${p.id}">题目</button>
+      <button class="btn btn-ghost btn-sm" data-act="share" data-id="${p.id}">分享码</button>
+      <button class="btn btn-ghost btn-sm" data-act="editp" data-id="${p.id}">编辑</button>
+      <button class="btn btn-danger btn-sm" data-act="del" data-id="${p.id}">删除</button>
+    </div>
+  </div>`).join('');
+  renderStats();
+}
+
+/* ---------- 试卷编辑 ---------- */
+function openPaperEdit(id){
+  editingPaperId=id||null;const p=id?papers.find(x=>x.id===id):null;
+  $('paperModalTitle').textContent=p?'编辑试卷':'新建试卷';
+  $('pTitle').value=p?p.title:'';
+  $('pSubject').value=p?(p.subject||''):'';
+  $('pDuration').value=p?(p.duration||30):30;
+  $('pDesc').value=p?(p.desc||''):'';
+  $('paperMask').classList.add('show');setTimeout(()=>$('pTitle').focus(),40);
+}
+function savePaperEdit(){
+  const title=$('pTitle').value.trim();if(!title){toast('请填写试卷标题');return;}
+  const d={title,subject:$('pSubject').value.trim()||'未分类',duration:Number($('pDuration').value)||30,desc:$('pDesc').value.trim()};
+  if(editingPaperId){const p=papers.find(x=>x.id===editingPaperId);if(p)Object.assign(p,d);toast('已更新试卷');}
+  else{papers.unshift(Object.assign({id:'ex'+(Date.now()),questions:[]},d));toast('已创建试卷，接下来添加题目');}
+  savePapers();renderPapers();$('paperMask').classList.remove('show');
+}
+
+/* ---------- 题目管理 ---------- */
+function renderQList(){
+  const p=papers.find(x=>x.id===managePaperId);if(!p)return;
+  $('qModalSub').textContent=p.title+' · '+(p.questions||[]).length+' 题 · 共 '+totalScore(p)+' 分';
+  if(!(p.questions||[]).length){$('qList').innerHTML='<div class="empty" style="padding:20px">还没有题目，请在下方添加</div>';return;}
+  $('qList').innerHTML=p.questions.map((q,i)=>`<div class="q-edit">
+    <div class="q-edit-head"><span>${i+1}. [${TYPES[q.type]||q.type}] ${esc(q.text)}</span><button class="btn btn-danger btn-sm" data-delq="${q.id}">删除</button></div>
+    <div style="font-size:12px;color:var(--text-secondary)">${(q.opts||[]).length?'选项：'+(q.opts||[]).map((o,j)=>esc(String.fromCharCode(65+j))+'. '+esc(o)).join('　'):''}</div>
+    <div style="font-size:12px;color:#1d8042;margin-top:4px">参考答案：${esc(q.answer||'（未设置）')}　·　${q.score||0} 分</div>
+  </div>`).join('');
+}
+function openQManage(id){
+  managePaperId=id;
+  $('optsField').classList.toggle('hidden',['blank','short'].includes($('nqType').value));
+  renderQList();$('qMask').classList.add('show');
+}
+function addQuestion(){
+  const p=papers.find(x=>x.id===managePaperId);if(!p)return;
+  const type=$('nqType').value, text=$('nqText').value.trim(), answer=$('nqAnswer').value.trim();
+  if(!text){toast('请填写题干');return;}
+  let opts=[];
+  if(type==='judge')opts=['正确','错误'];
+  else if(type==='single'||type==='multi'){
+    opts=$('nqOpts').value.split(/\r?\n/).map(s=>s.replace(/^\s*[A-Za-z][.、)）]\s*/,'').trim()).filter(Boolean);
+    if(opts.length<2){toast('请至少填写两个选项');return;}
+  }
+  p.questions=p.questions||[];
+  p.questions.push({id:'q'+(Date.now()),type,text,opts,answer,score:Number($('nqScore').value)||10});
+  savePapers();renderQList();renderPapers();
+  $('nqText').value='';$('nqOpts').value='';$('nqAnswer').value='';
+  toast('已添加题目');
+}
+
+/* ---------- 作答与判分 ---------- */
+function openTake(id){
+  const p=papers.find(x=>x.id===id);if(!p||!(p.questions||[]).length){toast('该试卷暂无题目');return;}
+  takePaperId=id;
+  $('takeTitle').textContent=p.title;
+  $('takeSub').textContent=(p.questions.length)+' 题 · 满分 '+totalScore(p)+' 分 · 建议时长 '+(p.duration||30)+' 分钟';
+  $('takeBody').innerHTML=p.questions.map((q,i)=>{
+    let body='';
+    if(q.type==='single'||q.type==='multi'||q.type==='judge'){
+      body='<div class="q-opts">'+(q.opts||[]).map((o,j)=>{
+        const letter=String.fromCharCode(65+j);
+        const val=q.type==='judge'?o:letter;
+        const inputType=q.type==='multi'?'checkbox':'radio';
+        return `<label class="q-opt"><input type="${inputType}" name="q_${q.id}" value="${esc(val)}"><span><b>${q.type==='judge'?'':letter+'. '}</b>${esc(o)}</span></label>`;
+      }).join('')+'</div>';
+    }else{
+      body=`<input class="q-answer-input" data-ans="${q.id}" placeholder="${q.type==='blank'?'填写填空答案':'输入简答要点'}">`;
+    }
+    return `<div class="exam-q"><div class="q-head"><span class="q-num">${i+1}</span><span class="q-type">${TYPES[q.type]||q.type}</span><span class="q-text">${esc(q.text)}</span><span class="q-score">${q.score||0} 分</span></div>${body}</div>`;
+  }).join('');
+  // 选中高亮
+  $('takeBody').addEventListener('change',e=>{
+    if(e.target.type==='radio'||e.target.type==='checkbox'){
+      const group=e.target.name;
+      $('takeBody').querySelectorAll(`input[name="${group}"]`).forEach(inp=>inp.closest('.q-opt').classList.toggle('checked',inp.checked));
+    }
+  });
+  $('takeMask').classList.add('show');
+}
+function submitExam(){
+  const p=papers.find(x=>x.id===takePaperId);if(!p)return;
+  let score=0, full=totalScore(p), manualCount=0;
+  const details=p.questions.map((q,i)=>{
+    let userAns='', correct=false, manual=false;
+    if(q.type==='single'||q.type==='multi'||q.type==='judge'){
+      const checked=$('takeBody').querySelectorAll(`input[name="q_${q.id}"]:checked`);
+      userAns=Array.from(checked).map(x=>x.value).sort().join('');
+      const std=String(q.answer||'').trim().toUpperCase();
+      correct=userAns!=='' && userAns.toUpperCase()===std;
+    }else{
+      const inp=$('takeBody').querySelector(`[data-ans="${q.id}"]`);
+      userAns=(inp?inp.value:'').trim();
+      if(q.type==='blank'){
+        correct=userAns!=='' && userAns.toLowerCase()===String(q.answer||'').trim().toLowerCase();
+      }else{manual=true;correct=false;manualCount++;}
+    }
+    if(correct)score+=(Number(q.score)||0);
+    return {idx:i+1,type:q.type,text:q.text,userAns:userAns||'（未作答）',answer:q.answer||'—',correct,manual,score:q.score||0};
+  });
+  records.unshift({id:'rec'+(Date.now()),paperId:p.id,paperTitle:p.title,score,full,time:Date.now(),details});
+  saveRecords();renderStats();
+  $('takeMask').classList.remove('show');
+  const pct=full?Math.round(score/full*100):0;
+  $('scoreBanner').innerHTML=`<div class="big">${score} <span style="font-size:18px;color:var(--text-secondary)">/ ${full} 分</span></div><div class="sub">${p.title} · 得分率 ${pct}%${manualCount?' · 含 '+manualCount+' 道主观题需人工核对':''}</div>`;
+  $('reviewBody').innerHTML=details.map(d=>{
+    const cls=d.manual?'manual':(d.correct?'right':'wrong');
+    const tag=d.manual?'待人工核对':(d.correct?'✓ 正确':'✗ 错误');
+    const color=d.manual?'#ff9500':(d.correct?'#34c759':'#f54a45');
+    return `<div class="review-item ${cls}"><div style="display:flex;gap:8px;align-items:center;margin-bottom:5px"><b>${d.idx}. ${esc(d.text)}</b><span style="margin-left:auto;color:${color};font-size:12px;font-weight:600">${tag} (${d.score}分)</span></div><div style="font-size:12.5px;color:var(--text-secondary)">你的答案：${esc(d.userAns)}　|　参考答案：${esc(d.answer)}</div></div>`;
+  }).join('');
+  $('resultMask').classList.add('show');
+  toast('已交卷，得分 '+score+' / '+full);
+}
+
+/* ---------- 记录 ---------- */
+function renderRecords(){
+  if(!records.length){$('recordsBody').innerHTML='<div class="empty">暂无考试记录</div>';return;}
+  $('recordsBody').innerHTML=`<table class="data-table"><thead><tr><th>时间</th><th>试卷</th><th>得分</th><th>得分率</th><th>操作</th></tr></thead><tbody>`+
+    records.map(r=>{const pct=r.full?Math.round(r.score/r.full*100):0;return `<tr>
+      <td>${fmtTime(r.time)}</td><td style="font-weight:600">${esc(r.paperTitle)}</td>
+      <td><b style="color:${pct>=60?'#1d8042':'#f54a45'}">${r.score} / ${r.full}</b></td><td>${pct}%</td>
+      <td><button class="btn btn-ghost btn-sm" data-rec="${r.id}">查看</button></td>
+    </tr>`;}).join('')+'</tbody></table>';
+}
+
+/* ================= 跨网站上传试卷：解析核心 ================= */
+function setResult(id,ok,msg){const el=$(id);el.className='result-box '+(ok?'ok':'err');el.innerHTML=msg;}
+
+/** 通用结构化试卷对象校验 */
+function normalizePaper(obj){
+  if(!obj||typeof obj!=='object')return null;
+  const questions=Array.isArray(obj.questions)?obj.questions:(Array.isArray(obj.qs)?obj.qs:null);
+  if(!questions)return null;
+  return {
+    id:obj.id||('ex'+(Date.now())),
+    title:obj.title||obj.name||'导入的试卷',
+    subject:obj.subject||'导入',
+    duration:Number(obj.duration)||30,
+    desc:obj.desc||'跨网站导入',
+    questions:questions.map((q,i)=>({
+      id:q.id||('q'+Date.now()+i),
+      type:TYPES[q.type]?q.type:((q.opts&&q.opts.length)?'single':'blank'),
+      text:q.text||q.title||('题目 '+(i+1)),
+      opts:Array.isArray(q.opts)?q.opts:(Array.isArray(q.options)?q.options:[]),
+      answer:q.answer!=null?String(q.answer):'',
+      score:Number(q.score)||10
+    }))
+  };
+}
+
+/** 粘贴文本智能解析：题号 + 选项 + 答案 */
+function parsePaperText(text,title,subject){
+  const lines=text.replace(/\r/g,'').split('\n');
+  const qs=[];let cur=null;
+  const qRe=/^\s*(\d+)[.、)）]\s*(.+)$/;
+  const optRe=/^\s*([A-Za-z])[.、)）]\s*(.+)$/;
+  const ansRe=/^\s*(答案|参考答案|正确答案)\s*[:：]\s*(.+)$/;
+  function push(){if(cur&&cur.text){if(!cur.answer&&cur.opts.length&&cur.type!=='short'&&cur.type!=='blank'){
+      // 未给答案时按判断题/单选默认不判分，保留空答案
+    }qs.push(cur);}cur=null;}
+  for(const raw of lines){
+    const line=raw.trim();if(!line)continue;
+    let m;
+    if((m=line.match(ansRe))){if(cur)cur.answer=m[2].trim().toUpperCase().replace(/\s+/g,'');continue;}
+    if((m=line.match(qRe))){push();cur={type:'single',text:m[2].trim(),opts:[],answer:'',score:10};continue;}
+    if((m=line.match(optRe))&&cur){cur.opts.push(m[2].trim());continue;}
+    if(cur){
+      if(/^(判断|对错)/.test(line)&&!cur.opts.length){cur.opts=['正确','错误'];cur.type='judge';}
+      else cur.text+='\n'+line;
+    }
+  }
+  push();
+  if(!qs.length)return null;
+  qs.forEach(q=>{
+    if(q.opts.length===2&&(q.opts[0]==='正确'||q.opts[0]==='对')&&(q.opts[1]==='错误'||q.opts[1]==='错')){
+      q.type='judge';q.opts=['正确','错误'];
+      if(q.answer==='A'||q.answer==='对')q.answer='正确';
+      if(q.answer==='B'||q.answer==='错')q.answer='错误';
+    }else if(/^[A-Z]+$/.test(q.answer)&&q.answer.length>1)q.type='multi';
+    else if(!q.opts.length)q.type=/_{3,}/.test(q.text)?'blank':'short';
+  });
+  return {id:'ex'+(Date.now()),title:title||'跨站导入试卷',subject:subject||'导入',duration:30,desc:'由外部文本解析导入',questions:qs};
+}
+
+function addImportedPaper(p,resultId){
+  papers.unshift(p);savePapers();renderPapers();
+  setResult(resultId,true,`✅ 已成功导入《<b>${esc(p.title)}</b>》，共 <b>${p.questions.length}</b> 题、${totalScore(p)} 分。<a href="#" data-goto="papers" style="color:#0071e3;margin-left:6px">前往试卷库 →</a>`);
+  toast('导入成功：'+p.title);
+}
+
+/* 分享码：UTF-8 安全 Base64 */
+function encodeB64(str){return btoa(unescape(encodeURIComponent(str)));}
+function decodeB64(b64){return decodeURIComponent(escape(atob(b64)));}
+function makeCode(p){
+  const slim={title:p.title,subject:p.subject,duration:p.duration,desc:p.desc,questions:p.questions};
+  return 'PAPER1:'+encodeB64(JSON.stringify(slim));
+}
+function parseCode(raw){
+  let s=raw.trim();
+  if(!s)return null;
+  // 若为分享链接，取 #paper= 后片段
+  const hash=s.indexOf('#paper=');
+  if(hash>=0)s=s.slice(hash+7);
+  try{ s=decodeURIComponent(s); }catch(e){}
+  if(s.startsWith('PAPER1:'))s=s.slice(7);
+  const json=decodeB64(s.replace(/\s+/g,''));
+  return normalizePaper(JSON.parse(json));
+}
+
+/* ---------- 各导入渠道事件 ---------- */
+$('fetchUrlBtn').addEventListener('click',async()=>{
+  const url=$('urlInput').value.trim();
+  if(!url){setResult('urlResult',false,'请先填写试卷网址');return;}
+  try{new URL(url);}catch(e){setResult('urlResult',false,'网址格式不正确');return;}
+  setResult('urlResult',true,'正在尝试跨域抓取…');
+  try{
+    const resp=await fetch(url,{mode:'cors'});
+    if(!resp.ok)throw new Error('HTTP '+resp.status);
+    const txt=await resp.text();
+    let p=null;
+    try{p=normalizePaper(JSON.parse(txt));}catch(e){}
+    if(!p)p=parsePaperText(txt,url.split('/').pop()||'网络试卷','网络导入');
+    if(!p)throw new Error('内容未能识别为试卷（支持 JSON 或含题号/选项/答案的文本）');
+    addImportedPaper(p,'urlResult');
+  }catch(err){
+    setResult('urlResult',false,`⚠️ 跨域抓取失败（${esc(err.message)}）。浏览器同源策略会阻止读取多数第三方网页。<br>解决办法：点「打开网址」查看原文 → 复制内容到「粘贴文本解析」；或让对方在考试中心点「分享码」发给你，再粘贴到「导入分享码」。`);
+  }
+});
+$('openUrlBtn').addEventListener('click',()=>{
+  const url=$('urlInput').value.trim();if(!url){toast('请先填写网址');return;}window.open(url,'_blank','noopener');
+});
+$('parseTextBtn').addEventListener('click',()=>{
+  const txt=$('txtContent').value.trim();if(!txt){setResult('textResult',false,'请粘贴试卷内容');return;}
+  const p=parsePaperText(txt,$('txtTitle').value.trim(),$('txtSubject').value.trim());
+  if(!p){setResult('textResult',false,'未能解析出题目，请检查是否包含「1. 题干」「A. 选项」「答案：」等格式');return;}
+  addImportedPaper(p,'textResult');
+});
+function handlePaperFile(file){
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const txt=r.result;let p=null;
+    const base=file.name.replace(/\.[^.]+$/,'');
+    try{
+      const j=JSON.parse(txt);
+      p=parseCode(txt)||normalizePaper(j);
+    }catch(e){
+      if(/\.csv$/i.test(file.name)){
+        // CSV：每行 题干,选项A|选项B|...,答案,分值,题型
+        const lines=txt.replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(Boolean);
+        const qs=lines.slice(1).map((l,i)=>{const c=l.split(',').map(s=>s.trim());return {
+          id:'q'+i,type:c[5]||'single',text:c[0]||('题目'+(i+1)),
+          opts:(c[1]||'').split('|').filter(Boolean),answer:c[2]||'',score:Number(c[3])||10};});
+        if(qs.length)p={id:'ex'+Date.now(),title:base,subject:'CSV导入',duration:30,desc:'CSV 文件导入',questions:qs};
+      }else{
+        p=parsePaperText(txt,base,'文件导入');
+      }
+    }
+    if(!p){setResult('fileResult',false,'文件解析失败，请确认格式为 JSON / CSV / TXT / MD');return;}
+    addImportedPaper(p,'fileResult');
+  };
+  r.readAsText(file,'utf-8');
+}
+$('dropzone').addEventListener('click',()=>$('paperFile').click());
+$('paperFile').addEventListener('change',e=>{handlePaperFile(e.target.files[0]);e.target.value='';});
+const dz=$('dropzone');
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag');}));
+dz.addEventListener('drop',e=>handlePaperFile(e.dataTransfer.files[0]));
+$('importCodeBtn').addEventListener('click',()=>{
+  const raw=$('codeInput').value.trim();if(!raw){setResult('codeResult',false,'请粘贴分享码或分享链接');return;}
+  try{
+    const p=parseCode(raw);if(!p)throw new Error('内容不是有效的试卷分享码');
+    addImportedPaper(p,'codeResult');
+  }catch(e){setResult('codeResult',false,'导入失败：'+esc(e.message));}
+});
+
+/* ---------- 导出分享码 ---------- */
+let sharePaperId=null;
+function openShare(id){
+  const p=papers.find(x=>x.id===id);if(!p)return;
+  sharePaperId=id;
+  const code=makeCode(p);
+  const url=location.href.split('#')[0]+'#paper='+encodeURIComponent(code);
+  $('shareCode').value=code;
+  $('shareUrl').value=url;
+  $('shareMask').classList.add('show');
+}
+function copyText(el){el.select();try{document.execCommand('copy');toast('已复制到剪贴板');}catch(e){toast('请手动复制');}}
+
+/* ---------- 事件绑定 ---------- */
+document.querySelectorAll('#mainTabs .tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+document.querySelectorAll('#uploadTabs .upload-tab').forEach(b=>b.addEventListener('click',()=>setUploadTab(b.dataset.ut)));
+$('goUploadBtn').addEventListener('click',()=>setTab('upload'));
+$('newPaperBtn').addEventListener('click',()=>openPaperEdit(null));
+$('paperCancel').addEventListener('click',()=>$('paperMask').classList.remove('show'));
+$('paperSave').addEventListener('click',savePaperEdit);
+$('paperGrid').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const id=b.dataset.id,act=b.dataset.act;
+  if(act==='take')openTake(id);
+  else if(act==='editq')openQManage(id);
+  else if(act==='share')openShare(id);
+  else if(act==='editp')openPaperEdit(id);
+  else if(act==='del'){if(confirm('确定删除该试卷？')){papers=papers.filter(p=>p.id!==id);savePapers();renderPapers();toast('已删除');}}
+});
+$('qMask').addEventListener('click',e=>{const b=e.target.closest('button[data-delq]');if(!b)return;
+  const p=papers.find(x=>x.id===managePaperId);if(p){p.questions=p.questions.filter(q=>q.id!==b.dataset.delq);savePapers();renderQList();renderPapers();toast('已删除题目');}});
+$('nqType').addEventListener('change',()=>$('optsField').classList.toggle('hidden',['blank','short'].includes($('nqType').value)));
+$('addQBtn').addEventListener('click',addQuestion);
+$('qClose').addEventListener('click',()=>$('qMask').classList.remove('show'));
+$('takeCancel').addEventListener('click',()=>$('takeMask').classList.remove('show'));
+$('submitExamBtn').addEventListener('click',submitExam);
+$('resultClose').addEventListener('click',()=>$('resultMask').classList.remove('show'));
+$('recordsBody').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-rec]');if(!b)return;
+  const r=records.find(x=>x.id===b.dataset.rec);if(!r)return;
+  $('scoreBanner').innerHTML=`<div class="big">${r.score} <span style="font-size:18px;color:var(--text-secondary)">/ ${r.full} 分</span></div><div class="sub">${esc(r.paperTitle)} · ${fmtTime(r.time)}</div>`;
+  $('reviewBody').innerHTML=(r.details||[]).map(d=>{
+    const cls=d.manual?'manual':(d.correct?'right':'wrong');
+    const color=d.manual?'#ff9500':(d.correct?'#34c759':'#f54a45');
+    return `<div class="review-item ${cls}"><div style="display:flex;gap:8px;align-items:center;margin-bottom:5px"><b>${d.idx}. ${esc(d.text)}</b><span style="margin-left:auto;color:${color};font-size:12px;font-weight:600">${d.manual?'待人工核对':(d.correct?'✓ 正确':'✗ 错误')} (${d.score}分)</span></div><div style="font-size:12.5px;color:var(--text-secondary)">你的答案：${esc(d.userAns)}　|　参考答案：${esc(d.answer)}</div></div>`;
+  }).join('');
+  $('resultMask').classList.add('show');
+});
+$('copyCodeBtn').addEventListener('click',()=>copyText($('shareCode')));
+$('copyUrlBtn').addEventListener('click',()=>copyText($('shareUrl')));
+$('dlJsonBtn').addEventListener('click',()=>{
+  const p=papers.find(x=>x.id===sharePaperId);if(!p)return;
+  const blob=new Blob([JSON.stringify(p,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=p.title+'.json';a.click();toast('已下载 JSON');
+});
+$('shareClose').addEventListener('click',()=>$('shareMask').classList.remove('show'));
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('mask'))e.target.classList.remove('show');
+  const g=e.target.closest('[data-goto]');if(g){e.preventDefault();setTab(g.dataset.goto);}
+});
+
+/* 首次通过分享链接打开：自动导入 */
+(function(){
+  const h=location.hash||'';
+  if(h.includes('#paper=')){
+    try{
+      const p=parseCode(h);
+      if(p){addImportedPaper(p,'textResult');setTab('upload');setUploadTab('text');}
+    }catch(e){}
+  }
+})();
+renderPapers();
+</script>
+</body>
+</html>

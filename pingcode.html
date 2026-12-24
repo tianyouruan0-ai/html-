@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PingCode · 敏捷研发管理</title>
+<style>
+:root{
+  --font-apple:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --text-primary:#1d1d1f; --text-secondary:#86868b; --text-tertiary:#a1a1a6;
+  --accent-blue:#0071e3; --bg-page:#f5f5f7; --card-border:#e8e8ed;
+  --c-story:#2f54eb; --c-task:#1d8042; --c-bug:#f54a45; --c-epic:#722ed1;
+  --c-done:#34c759; --c-doing:#ff9500; --c-pending:#d2d2d7;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{font-family:var(--font-apple);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{background:var(--bg-page);color:var(--text-primary);font-size:14px;line-height:1.45;letter-spacing:-0.01em;min-height:100vh;padding:24px 30px 48px}
+.page{max-width:1560px;margin:0 auto}
+.page-header{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.header-left h1{font-size:27px;font-weight:700;letter-spacing:-0.02em;display:flex;align-items:center;gap:10px}
+.header-left h1 .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#2f54eb,#0071e3);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+.header-meta{margin-top:6px;font-size:12.5px;color:var(--text-secondary)}
+.header-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:13px;font-weight:500;padding:8px 15px;border-radius:980px;cursor:pointer;border:1px solid transparent;text-decoration:none;transition:all .2s}
+.btn-primary{background:var(--accent-blue);color:#fff}
+.btn-primary:hover{background:#0077ed;box-shadow:0 5px 14px rgba(0,113,227,.3)}
+.btn-ghost{background:transparent;color:var(--text-secondary);border-color:var(--card-border)}
+.btn-ghost:hover{color:var(--text-primary);border-color:#d2d2d7;background:#fff}
+.btn-danger{background:#fff1f0;color:#f54a45;border-color:#ffccc7}
+.btn-sm{padding:5px 11px;font-size:12px}
+.card{background:#fff;border:1px solid var(--card-border);border-radius:16px;padding:18px 20px;animation:fadeUp .4s ease backwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.notice{background:rgba(47,84,235,.06);border:1px solid rgba(47,84,235,.14);color:#1d39c4;border-radius:12px;padding:10px 15px;font-size:12.5px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+/* 统计条 */
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.stat-card{background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:14px 16px}
+.stat-label{font-size:12px;color:var(--text-secondary)}
+.stat-value{font-size:26px;font-weight:700;letter-spacing:-.03em;margin-top:4px}
+.stat-sub{font-size:11px;color:var(--text-tertiary);margin-top:3px}
+
+/* 工具栏 */
+.toolbar{display:flex;align-items:center;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#ebebef;border-radius:980px;padding:3px}
+.seg button{border:none;background:transparent;font-family:inherit;font-size:12.5px;font-weight:500;color:var(--text-secondary);padding:6px 15px;border-radius:980px;cursor:pointer;transition:all .18s}
+.seg button.active{background:#fff;color:var(--text-primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.filter-input,.filter-select{font-family:inherit;font-size:12.5px;padding:7px 12px;border:1px solid var(--card-border);border-radius:980px;background:#fff;color:var(--text-primary);outline:none}
+.filter-input:focus,.filter-select:focus{border-color:var(--accent-blue)}
+.filter-input{width:200px}
+.toolbar .spacer{flex:1}
+
+/* 看板 */
+.board{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;padding-bottom:8px}
+.board-col{flex:1 0 232px;min-width:232px;background:#ededf0;border-radius:14px;padding:10px}
+.board-col-head{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:4px 6px 10px}
+.board-col-head .dot{width:8px;height:8px;border-radius:50%}
+.board-col-head .cnt{margin-left:auto;font-size:11px;color:var(--text-secondary);background:#fff;border-radius:980px;padding:2px 8px}
+.board-items{display:flex;flex-direction:column;gap:8px;min-height:40px}
+.wi-card{background:#fff;border:1px solid var(--card-border);border-radius:11px;padding:11px 12px;cursor:pointer;transition:all .18s;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.wi-card:hover{box-shadow:0 6px 16px rgba(0,0,0,.08);transform:translateY(-1px)}
+.wi-top{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.type-badge{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;color:#fff}
+.type-story{background:var(--c-story)}.type-task{background:var(--c-task)}.type-bug{background:var(--c-bug)}.type-epic{background:var(--c-epic)}
+.wi-id{font-size:11px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.wi-title{font-size:13.5px;font-weight:600;line-height:1.4;margin-bottom:8px}
+.wi-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--text-secondary)}
+.chip{padding:2px 7px;border-radius:980px;background:#f5f5f7;white-space:nowrap}
+.pri-urgent{background:#fff1f0;color:#f54a45;font-weight:600}.pri-high{background:#fff7e6;color:#fa8c16}.pri-mid{background:#e6f7ff;color:#096dd9}.pri-low{background:#f5f5f7;color:#8c8c8c}
+.avatar{width:20px;height:20px;border-radius:50%;background:var(--accent-blue);color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:600}
+.empty-col{font-size:11.5px;color:var(--text-tertiary);text-align:center;padding:14px 4px}
+
+/* 列表 */
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{text-align:left;font-size:11.5px;font-weight:600;color:var(--text-secondary);padding:10px 10px;border-bottom:1px solid var(--card-border);white-space:nowrap}
+.data-table td{padding:10px;border-bottom:1px solid #f0f0f2;vertical-align:middle}
+.data-table tr:hover td{background:#fafafc}
+.data-table .title-cell{font-weight:600;max-width:340px}
+.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 9px;border-radius:980px;font-weight:500;white-space:nowrap}
+
+/* 迭代 */
+.sprint-list{display:flex;flex-direction:column;gap:10px}
+.sprint-item{border:1px solid var(--card-border);border-radius:12px;padding:12px 14px}
+.sprint-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sprint-name{font-weight:600;font-size:14px}
+.sprint-dates{font-size:11.5px;color:var(--text-secondary)}
+.sprint-progress{height:7px;border-radius:980px;background:#ededf0;margin-top:10px;overflow:hidden}
+.sprint-progress span{display:block;height:100%;background:var(--accent-blue);border-radius:980px;transition:width .3s}
+.sprint-foot{margin-top:6px;font-size:11.5px;color:var(--text-secondary);display:flex;justify-content:space-between}
+
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.36);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:18px;padding:24px 26px;width:100%;max-width:560px;max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.modal h3{font-size:19px;font-weight:700;margin-bottom:4px}
+.modal .sub{font-size:12.5px;color:var(--text-secondary);margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-field{display:flex;flex-direction:column;gap:5px}
+.form-field.full{grid-column:1/-1}
+.form-field label{font-size:12px;font-weight:600;color:var(--text-secondary)}
+.form-field input,.form-field select,.form-field textarea{font-family:inherit;font-size:13px;padding:9px 11px;border:1px solid var(--card-border);border-radius:10px;outline:none;color:var(--text-primary);background:#fff}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--accent-blue);box-shadow:0 0 0 3px rgba(0,113,227,.12)}
+.form-field textarea{resize:vertical;min-height:72px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.detail-kv{display:flex;gap:8px;font-size:13px;padding:7px 0;border-bottom:1px solid #f2f2f5}
+.detail-kv .k{color:var(--text-secondary);width:78px;flex:0 0 78px}
+.detail-desc{background:#f7f7f9;border-radius:10px;padding:12px;font-size:13px;line-height:1.6;margin-top:8px;white-space:pre-wrap}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:#1d1d1f;color:#fff;padding:10px 20px;border-radius:980px;font-size:13px;opacity:0;pointer-events:none;transition:all .28s;z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+@media(max-width:1100px){.stat-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){.stat-row{grid-template-columns:repeat(2,1fr)}body{padding:16px}.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="page-header">
+    <div class="header-left">
+      <h1><span class="logo">P</span>PingCode · 敏捷研发管理</h1>
+      <div class="header-meta">需求 · 任务 · 缺陷 · 迭代看板　|　数据保存在本机浏览器，可随时导出备份</div>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-ghost" id="exportBtn">导出 JSON</button>
+      <button class="btn btn-ghost" id="importBtn">导入 JSON</button>
+      <button class="btn btn-primary" id="newItemBtn">+ 新建工作项</button>
+      <a class="btn btn-ghost" href="app.html">← 返回工作台</a>
+    </div>
+  </div>
+
+  <div class="notice"><span>ℹ️</span><span>本地演示版：工作项、迭代、看板与统计全部实时联动并自动保存到 <b>localStorage</b>；后续接入 PingCode 开放 API 只需替换底部的 <b>loadState / saveState</b>。</span></div>
+
+  <div class="stat-row" id="statRow"></div>
+
+  <div class="card" style="padding:16px 18px;margin-bottom:14px">
+    <div class="toolbar" style="margin-bottom:0">
+      <div class="seg" id="viewSeg">
+        <button data-view="board" class="active">看板视图</button>
+        <button data-view="list">列表视图</button>
+        <button data-view="sprint">迭代管理</button>
+      </div>
+      <span class="spacer"></span>
+      <input class="filter-input" id="kwInput" placeholder="搜索标题 / 编号 / 描述...">
+      <select class="filter-select" id="typeFilter"><option value="">全部类型</option><option value="story">需求</option><option value="task">任务</option><option value="bug">缺陷</option><option value="epic">史诗</option></select>
+      <select class="filter-select" id="priFilter"><option value="">全部优先级</option><option value="urgent">紧急</option><option value="high">高</option><option value="mid">中</option><option value="low">低</option></select>
+      <select class="filter-select" id="sprintFilter"><option value="">全部迭代</option></select>
+    </div>
+  </div>
+
+  <div id="boardWrap" class="card" style="padding:14px"></div>
+  <div id="listWrap" class="card hidden" style="padding:14px"></div>
+  <div id="sprintWrap" class="card hidden"></div>
+</div>
+
+<!-- 工作项编辑弹窗 -->
+<div class="mask" id="editMask">
+  <div class="modal">
+    <h3 id="editTitle">新建工作项</h3>
+    <div class="sub">填写工作项信息，保存后自动进入看板并更新统计</div>
+    <div class="form-grid">
+      <div class="form-field full"><label>标题 *</label><input id="fTitle" placeholder="如：优化登录页验证码流程"></div>
+      <div class="form-field"><label>类型</label><select id="fType"><option value="story">需求 Story</option><option value="task">任务 Task</option><option value="bug">缺陷 Bug</option><option value="epic">史诗 Epic</option></select></div>
+      <div class="form-field"><label>状态</label><select id="fStatus"></select></div>
+      <div class="form-field"><label>优先级</label><select id="fPri"><option value="urgent">紧急</option><option value="high">高</option><option value="mid" selected>中</option><option value="low">低</option></select></div>
+      <div class="form-field"><label>负责人</label><input id="fOwner" placeholder="如：张三"></div>
+      <div class="form-field"><label>所属迭代</label><select id="fSprint"></select></div>
+      <div class="form-field"><label>估点（Story Point）</label><input id="fPoints" type="number" min="0" value="1"></div>
+      <div class="form-field"><label>标签（逗号分隔）</label><input id="fTags" placeholder="如：前端,优化"></div>
+      <div class="form-field full"><label>描述</label><textarea id="fDesc" placeholder="详细描述验收标准、复现步骤等..."></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="editCancel">取消</button>
+      <button class="btn btn-primary" id="editSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 工作项详情弹窗 -->
+<div class="mask" id="detailMask">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <h3 id="dTitle" style="flex:1"></h3>
+      <button class="btn btn-ghost btn-sm" id="detailClose">关闭</button>
+    </div>
+    <div class="sub" id="dSub"></div>
+    <div id="dKv"></div>
+    <div class="detail-desc" id="dDesc"></div>
+    <div style="margin-top:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="font-size:12px;color:var(--text-secondary)">流转状态：</span>
+      <span id="dStatusBtns" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger btn-sm" id="dDelete" style="margin-right:auto">删除</button>
+      <button class="btn btn-ghost" id="dEdit">编辑</button>
+    </div>
+  </div>
+</div>
+
+<!-- 迭代弹窗 -->
+<div class="mask" id="sprintMask">
+  <div class="modal" style="max-width:480px">
+    <h3>新建迭代</h3>
+    <div class="sub">迭代用于按周期组织工作项，进度按已完成工作项自动计算</div>
+    <div class="form-grid">
+      <div class="form-field full"><label>迭代名称 *</label><input id="sName" placeholder="如：Sprint 24"></div>
+      <div class="form-field"><label>开始日期</label><input id="sStart" type="date"></div>
+      <div class="form-field"><label>结束日期</label><input id="sEnd" type="date"></div>
+      <div class="form-field full"><label>目标</label><input id="sGoal" placeholder="本迭代要达成的目标"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="sCancel">取消</button>
+      <button class="btn btn-primary" id="sSave">创建</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="importFile" accept=".json" class="hidden">
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== 数据源替换点 =====================
+   当前为浏览器本地存储；接真实 PingCode API 时，替换 loadState / saveState 即可
+   （保持 items / sprints / seq 数据结构不变）
+   ====================================================== */
+const ITEMS_KEY='wb_pingcode_items', SPRINTS_KEY='wb_pingcode_sprints', SEQ_KEY='wb_pingcode_seq';
+const TYPE={story:{name:'需求',cls:'type-story',color:'#2f54eb'},task:{name:'任务',cls:'type-task',color:'#1d8042'},bug:{name:'缺陷',cls:'type-bug',color:'#f54a45'},epic:{name:'史诗',cls:'type-epic',color:'#722ed1'}};
+const PRI={urgent:{name:'紧急',cls:'pri-urgent'},high:{name:'高',cls:'pri-high'},mid:{name:'中',cls:'pri-mid'},low:{name:'低',cls:'pri-low'}};
+const STATUS=[
+  {id:'backlog',name:'待规划',color:'#8e8e93'},
+  {id:'todo',name:'待处理',color:'#64748b'},
+  {id:'doing',name:'进行中',color:'#ff9500'},
+  {id:'done',name:'已完成',color:'#34c759'},
+  {id:'closed',name:'已关闭',color:'#0071e3'}
+];
+const STATUS_MAP={}; STATUS.forEach(s=>STATUS_MAP[s.id]=s);
+
+function loadState(){
+  let items=[],sprints=[],seq=6;
+  try{ items=JSON.parse(localStorage.getItem(ITEMS_KEY)||'null')||[]; }catch(e){}
+  try{ sprints=JSON.parse(localStorage.getItem(SPRINTS_KEY)||'null')||[]; }catch(e){}
+  try{ seq=Number(localStorage.getItem(SEQ_KEY))||6; }catch(e){}
+  if(!sprints.length){
+    sprints=[
+      {id:'sp1',name:'Sprint 23',start:'2026-12-01',end:'2026-12-14',goal:'完成工作台核心模块'},
+      {id:'sp2',name:'Sprint 24',start:'2026-12-15',end:'2026-12-28',goal:'数据看板与在线表格联动'}
+    ];
+  }
+  if(!items.length && localStorage.getItem(ITEMS_KEY)===null){
+    items=[
+      {id:'PC-1',title:'补齐消息中心与任务管理器联动',type:'story',status:'done',pri:'high',owner:'阮',sprint:'sp1',points:5,tags:'消息,任务',desc:'添加/完成/删除任务自动生成消息，点击消息定位任务。'},
+      {id:'PC-2',title:'数据展示页 12 栅格改版',type:'task',status:'done',pri:'high',owner:'阮',sprint:'sp2',points:3,tags:'看板,前端',desc:'等距 Y 轴、虚线今日点、tooltip、来源/渠道/周目标模块。'},
+      {id:'PC-3',title:'在线数据表格接入多维度指标',type:'story',status:'doing',pri:'urgent',owner:'阮',sprint:'sp2',points:8,tags:'表格,联动',desc:'7 个维度 24 字段，驱动 KPI/渠道/趋势与 OKR。'},
+      {id:'PC-4',title:'趋势图"今天"标签在窄屏被裁切',type:'bug',status:'todo',pri:'mid',owner:'测试',sprint:'sp2',points:2,tags:'图表,兼容',desc:'1366 宽度下最右侧数值标签右边界超出容器。'},
+      {id:'PC-5',title:'接入 PingCode 敏捷研发模块',type:'epic',status:'doing',pri:'high',owner:'阮',sprint:'sp2',points:5,tags:'集成',desc:'工作项、看板、迭代、统计本地化实现。'}
+    ];
+  }
+  return {items,sprints,seq};
+}
+function saveState(){
+  localStorage.setItem(ITEMS_KEY,JSON.stringify(state.items));
+  localStorage.setItem(SPRINTS_KEY,JSON.stringify(state.sprints));
+  localStorage.setItem(SEQ_KEY,String(state.seq));
+}
+let state=loadState();
+let curView='board', editingId=null, detailId=null;
+
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2000);}
+function statusPill(st){const s=STATUS_MAP[st]||STATUS[0];return `<span class="status-pill" style="background:${s.color}1a;color:${s.color}"><span style="width:6px;height:6px;border-radius:50%;background:${s.color}"></span>${s.name}</span>`;}
+function sprintName(id){const s=state.sprints.find(x=>x.id===id);return s?s.name:'未分配';}
+function isDone(st){return st==='done'||st==='closed';}
+
+function filtered(){
+  const kw=($('kwInput').value||'').trim().toLowerCase();
+  const tp=$('typeFilter').value, pr=$('priFilter').value, sp=$('sprintFilter').value;
+  return state.items.filter(it=>{
+    if(tp&&it.type!==tp)return false;
+    if(pr&&it.pri!==pr)return false;
+    if(sp&&it.sprint!==sp)return false;
+    if(kw){const hay=[it.id,it.title,it.desc,it.owner,(it.tags||'')].join(' ').toLowerCase();if(!hay.includes(kw))return false;}
+    return true;
+  });
+}
+
+/* ---------- 统计 ---------- */
+function renderStats(){
+  const its=state.items;
+  const total=its.length, done=its.filter(i=>isDone(i.status)).length, doing=its.filter(i=>i.status==='doing').length;
+  const bugs=its.filter(i=>i.type==='bug'&&!isDone(i.status)).length;
+  const pts=its.reduce((a,i)=>a+(Number(i.points)||0),0), donePts=its.filter(i=>isDone(i.status)).reduce((a,i)=>a+(Number(i.points)||0),0);
+  const rate=total?Math.round(done/total*100):0;
+  const cards=[
+    ['工作项总数',total,`共 ${pts} 故事点`,'#0071e3'],
+    ['已完成',done,`完成率 ${rate}%`,'#34c759'],
+    ['进行中',doing,'正在开发','#ff9500'],
+    ['待修复缺陷',bugs,'未关闭 Bug','#f54a45'],
+    ['故事点完成',donePts+'/'+pts,`${pts?Math.round(donePts/pts*100):0}% 已交付`,'#722ed1']
+  ];
+  $('statRow').innerHTML=cards.map(([l,v,s,c])=>`<div class="stat-card"><div class="stat-label">${l}</div><div class="stat-value" style="color:${c}">${v}</div><div class="stat-sub">${s}</div></div>`).join('');
+}
+
+/* ---------- 筛选下拉 ---------- */
+function renderSprintFilter(){
+  const sel=$('sprintFilter'), cur=sel.value;
+  sel.innerHTML='<option value="">全部迭代</option>'+state.sprints.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  sel.value=cur;
+  const fs=$('fSprint'), fc=fs.value;
+  fs.innerHTML='<option value="">未分配</option>'+state.sprints.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  fs.value=fc;
+}
+
+/* ---------- 看板 ---------- */
+function renderBoard(){
+  const list=filtered();
+  $('boardWrap').innerHTML='<div class="board">'+STATUS.map(st=>{
+    const col=list.filter(i=>i.status===st.id);
+    const cards=col.map(it=>{
+      const T=TYPE[it.type]||TYPE.task, P=PRI[it.pri]||PRI.mid;
+      return `<div class="wi-card" data-open="${it.id}">
+        <div class="wi-top"><span class="type-badge ${T.cls}">${T.name}</span><span class="wi-id">${it.id}</span></div>
+        <div class="wi-title">${esc(it.title)}</div>
+        <div class="wi-meta"><span class="chip ${P.cls}">${P.name}</span><span class="chip">${(Number(it.points)||0)} pt</span>${it.owner?`<span class="chip"><span class="avatar" style="width:16px;height:16px;font-size:9px;margin-right:3px">${esc(it.owner.charAt(0))}</span>${esc(it.owner)}</span>`:''}${it.sprint?`<span class="chip">${esc(sprintName(it.sprint))}</span>`:''}</div>
+      </div>`;
+    }).join('')||'<div class="empty-col">暂无工作项</div>';
+    return `<div class="board-col"><div class="board-col-head"><span class="dot" style="background:${st.color}"></span>${st.name}<span class="cnt">${col.length}</span></div><div class="board-items">${cards}</div></div>`;
+  }).join('')+'</div>';
+}
+
+/* ---------- 列表 ---------- */
+function renderList(){
+  const list=filtered();
+  if(!list.length){$('listWrap').innerHTML='<div style="padding:24px;text-align:center;color:var(--text-tertiary)">暂无匹配的工作项</div>';return;}
+  $('listWrap').innerHTML=`<table class="data-table"><thead><tr><th>编号</th><th>标题</th><th>类型</th><th>状态</th><th>优先级</th><th>负责人</th><th>迭代</th><th>估点</th><th>操作</th></tr></thead><tbody>`+
+    list.map(it=>{const T=TYPE[it.type]||TYPE.task,P=PRI[it.pri]||PRI.mid;return `<tr>
+      <td class="wi-id">${it.id}</td>
+      <td class="title-cell" data-open="${it.id}" style="cursor:pointer">${esc(it.title)}</td>
+      <td><span class="type-badge ${T.cls}">${T.name}</span></td>
+      <td>${statusPill(it.status)}</td>
+      <td><span class="chip ${P.cls}">${P.name}</span></td>
+      <td>${esc(it.owner||'—')}</td>
+      <td>${esc(sprintName(it.sprint))}</td>
+      <td>${Number(it.points)||0}</td>
+      <td><button class="btn btn-ghost btn-sm" data-open="${it.id}">详情</button></td>
+    </tr>`;}).join('')+'</tbody></table>';
+}
+
+/* ---------- 迭代 ---------- */
+function renderSprints(){
+  const wrap=$('sprintWrap');
+  let html='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div><h3 style="font-size:17px;font-weight:700">迭代管理</h3><div style="font-size:12px;color:var(--text-secondary);margin-top:3px">按周期组织工作项，进度依据已完成工作项自动计算</div></div><button class="btn btn-primary btn-sm" id="newSprintBtn">+ 新建迭代</button></div><div class="sprint-list">';
+  state.sprints.forEach(s=>{
+    const its=state.items.filter(i=>i.sprint===s.id);
+    const done=its.filter(i=>isDone(i.status)).length;
+    const pct=its.length?Math.round(done/its.length*100):0;
+    html+=`<div class="sprint-item">
+      <div class="sprint-head"><span class="sprint-name">${esc(s.name)}</span><span class="sprint-dates">${esc(s.start||'')} ~ ${esc(s.end||'')}</span>${s.goal?`<span class="chip">${esc(s.goal)}</span>`:''}<span style="margin-left:auto;font-size:12px;color:var(--accent-blue);font-weight:600">${pct}%</span></div>
+      <div class="sprint-progress"><span style="width:${pct}%"></span></div>
+      <div class="sprint-foot"><span>${done} / ${its.length} 个工作项已完成</span><span>${its.reduce((a,i)=>a+(Number(i.points)||0),0)} 故事点</span></div>
+    </div>`;
+  });
+  const unassigned=state.items.filter(i=>!i.sprint);
+  if(unassigned.length) html+=`<div class="sprint-item" style="border-style:dashed"><div class="sprint-head"><span class="sprint-name" style="color:var(--text-secondary)">未分配迭代</span><span class="chip">${unassigned.length} 个工作项</span></div></div>`;
+  html+='</div>';
+  wrap.innerHTML=html;
+  $('newSprintBtn')?.addEventListener('click',()=>{$('sName').value='Sprint '+(state.sprints.length+23);$('sStart').value='';$('sEnd').value='';$('sGoal').value='';$('sprintMask').classList.add('show');});
+}
+
+function renderAll(){renderStats();renderSprintFilter();renderBoard();renderList();renderSprints();}
+function setView(v){
+  curView=v;
+  document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  $('boardWrap').classList.toggle('hidden',v!=='board');
+  $('listWrap').classList.toggle('hidden',v!=='list');
+  $('sprintWrap').classList.toggle('hidden',v!=='sprint');
+}
+
+/* ---------- 编辑 ---------- */
+function openEdit(id){
+  editingId=id||null;
+  const it=id?state.items.find(x=>x.id===id):null;
+  $('editTitle').textContent=it?'编辑 '+it.id:'新建工作项';
+  $('fTitle').value=it?it.title:'';
+  $('fType').value=it?it.type:'story';
+  $('fStatus').innerHTML=STATUS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  $('fStatus').value=it?it.status:'todo';
+  $('fPri').value=it?it.pri:'mid';
+  $('fOwner').value=it?(it.owner||''):'';
+  renderSprintFilter();
+  $('fSprint').value=it?(it.sprint||''):'';
+  $('fPoints').value=it?(it.points||0):1;
+  $('fTags').value=it?(it.tags||''):'';
+  $('fDesc').value=it?(it.desc||''):'';
+  $('editMask').classList.add('show');
+  setTimeout(()=>$('fTitle').focus(),40);
+}
+function saveEdit(){
+  const title=$('fTitle').value.trim();
+  if(!title){toast('请填写标题');$('fTitle').focus();return;}
+  const data={title,type:$('fType').value,status:$('fStatus').value,pri:$('fPri').value,
+    owner:$('fOwner').value.trim(),sprint:$('fSprint').value,points:Number($('fPoints').value)||0,
+    tags:$('fTags').value.trim(),desc:$('fDesc').value.trim()};
+  if(editingId){
+    const it=state.items.find(x=>x.id===editingId);
+    if(it)Object.assign(it,data);
+    toast('已更新 '+editingId);
+  }else{
+    const id='PC-'+(state.seq++);
+    state.items.unshift(Object.assign({id},data));
+    toast('已创建 '+id);
+  }
+  saveState();renderAll();$('editMask').classList.remove('show');
+}
+
+/* ---------- 详情 ---------- */
+function openDetail(id){
+  const it=state.items.find(x=>x.id===id);if(!it)return;
+  detailId=id;
+  const T=TYPE[it.type]||TYPE.task,P=PRI[it.pri]||PRI.mid;
+  $('dTitle').innerHTML=`<span class="type-badge ${T.cls}" style="vertical-align:middle;margin-right:8px">${T.name}</span>${esc(it.title)}`;
+  $('dSub').textContent=it.id+' · '+(it.tags||'无标签');
+  $('dKv').innerHTML=[
+    ['状态',statusPill(it.status)],['优先级',`<span class="chip ${P.cls}">${P.name}</span>`],
+    ['负责人',esc(it.owner||'未分配')],['所属迭代',esc(sprintName(it.sprint))],
+    ['故事点',String(Number(it.points)||0)]
+  ].map(([k,v])=>`<div class="detail-kv"><span class="k">${k}</span><span>${v}</span></div>`).join('');
+  $('dDesc').textContent=it.desc||'暂无描述';
+  $('dStatusBtns').innerHTML=STATUS.map(s=>`<button class="btn btn-sm ${it.status===s.id?'btn-primary':'btn-ghost'}" data-status="${s.id}">${s.name}</button>`).join('');
+  $('detailMask').classList.add('show');
+}
+function changeStatus(st){
+  const it=state.items.find(x=>x.id===detailId);if(!it)return;
+  it.status=st;saveState();renderAll();openDetail(detailId);toast('状态已更新为「'+STATUS_MAP[st].name+'」');
+}
+
+/* ---------- 事件 ---------- */
+document.querySelectorAll('#viewSeg button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+['kwInput','typeFilter','priFilter','sprintFilter'].forEach(id=>$(id).addEventListener('input',renderAll));
+$('newItemBtn').addEventListener('click',()=>openEdit(null));
+$('editCancel').addEventListener('click',()=>$('editMask').classList.remove('show'));
+$('editSave').addEventListener('click',saveEdit);
+$('detailClose').addEventListener('click',()=>$('detailMask').classList.remove('show'));
+$('dEdit').addEventListener('click',()=>{$('detailMask').classList.remove('show');openEdit(detailId);});
+$('dDelete').addEventListener('click',()=>{if(!confirm('确定删除 '+detailId+' ?'))return;state.items=state.items.filter(x=>x.id!==detailId);saveState();renderAll();$('detailMask').classList.remove('show');toast('已删除');});
+$('dStatusBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-status]');if(b)changeStatus(b.dataset.status);});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-open]');
+  if(t){openDetail(t.getAttribute('data-open'));return;}
+  if(e.target.classList.contains('mask'))e.target.classList.remove('show');
+});
+$('sCancel').addEventListener('click',()=>$('sprintMask').classList.remove('show'));
+$('sSave').addEventListener('click',()=>{
+  const n=$('sName').value.trim();if(!n){toast('请填写迭代名称');return;}
+  state.sprints.push({id:'sp'+(Date.now()),name:n,start:$('sStart').value,end:$('sEnd').value,goal:$('sGoal').value.trim()});
+  saveState();renderAll();$('sprintMask').classList.remove('show');toast('已创建迭代 '+n);
+});
+$('exportBtn').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify({items:state.items,sprints:state.sprints,seq:state.seq},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pingcode-backup.json';a.click();
+  toast('已导出备份');
+});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{try{
+    const d=JSON.parse(r.result);
+    if(Array.isArray(d.items)){state.items=d.items;state.sprints=d.sprints||state.sprints;state.seq=d.seq||state.seq+1;saveState();renderAll();toast('导入成功，共 '+state.items.length+' 项');}
+    else toast('JSON 格式不正确');
+  }catch(err){toast('解析失败：'+err.message);}};r.readAsText(f);e.target.value='';
+});
+renderAll();
+</script>
+</body>
+</html>
